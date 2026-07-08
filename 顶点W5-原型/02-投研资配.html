@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研资配模块</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+.sb-item .icon { width: 18px; margin-right: 8px; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+.card-title .actions { font-size: 12px; font-weight: normal; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+.stat-card .delta { font-size: 12px; }
+.stat-card .delta.up { color: #f5222d; }
+.stat-card .delta.down { color: #52c41a; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+
+.tab-bar { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+.tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab:hover { color: #1890ff; }
+.tab.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; }
+
+.filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px; background: #fafafa; border-radius: 4px; margin-bottom: 16px; }
+.filter-bar select, .filter-bar input { padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 2px; font-size: 13px; }
+
+.research-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.research-card { border: 1px solid #f0f0f0; border-radius: 4px; padding: 12px; cursor: pointer; }
+.research-card:hover { border-color: #1890ff; box-shadow: 0 2px 8px rgba(24,144,255,.1); }
+.research-card .title { font-weight: 500; margin-bottom: 4px; }
+.research-card .meta { color: #999; font-size: 12px; }
+.research-card .abstract { color: #666; font-size: 12px; margin: 8px 0; height: 36px; overflow: hidden; }
+.research-card .footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
+.allocation-chart { display: flex; gap: 16px; align-items: center; }
+.donut { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(#1890ff 0% 35%, #52c41a 35% 60%, #fa8c16 60% 78%, #722ed1 78% 90%, #f5222d 90% 100%); position: relative; }
+.donut::after { content: ''; position: absolute; inset: 30px; background: #fff; border-radius: 50%; }
+.donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 1; }
+.donut-center .num { font-size: 20px; font-weight: 600; }
+.donut-center .lbl { font-size: 11px; color: #999; }
+.legend { flex: 1; }
+.legend-item { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.legend-item .color { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+
+/* SIDEBAR_V2_MARKER_20260708 */
+.layout-v2 { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+.content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a data-nav="research">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 投 / 投研数据</div>
+
+    <div class="page-title">
+      <div>
+        <h1>🔬 投研数据中台</h1>
+        <div class="desc">依托 LiveData 灵动数据平台 + 上海复融投研能力 · 整合宏观/行业/产品数据</div>
+      </div>
+      <div>
+        <button class="btn">📥 导出</button>
+        <button class="btn btn-primary">+ 新建研究报告</button>
+      </div>
+    </div>
+
+    <!-- 顶部统计 -->
+    <div class="row">
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">研报总数</div>
+          <div class="value">2,348</div>
+          <div class="delta down">本周新增 12</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">策略总数</div>
+          <div class="value">86</div>
+          <div class="delta down">在运行 32</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">资产配置方案</div>
+          <div class="value">128</div>
+          <div class="delta down">在执行 65</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">产品库</div>
+          <div class="value">5,632</div>
+          <div class="delta down">本周更新 86</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab -->
+    <div class="card">
+      <div class="tab-bar">
+        <div class="tab active">📚 投研报告</div>
+        <div class="tab">📊 资产配置</div>
+        <div class="tab">🎯 策略管理</div>
+        <div class="tab">💼 产品研究</div>
+        <div class="tab">📰 资讯舆情</div>
+        <div class="tab">🔍 数据检索</div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="filter-bar">
+        <select><option>全部类型</option><option>宏观研究</option><option>行业研究</option><option>产品研究</option><option>策略研究</option></select>
+        <select><option>全部机构</option><option>中信证券</option><option>华泰证券</option><option>顶点研究院</option></select>
+        <input type="text" placeholder="搜索报告标题/作者/关键词" style="width:200px;">
+        <select><option>近7天</option><option>近30天</option><option>近3个月</option></select>
+        <button class="btn btn-primary btn-sm">查询</button>
+        <button class="btn btn-sm">重置</button>
+      </div>
+
+      <!-- 推荐研报 -->
+      <div class="card-title">⭐ AI 智能推荐（基于当前持仓和市场热点）</div>
+      <div class="research-grid">
+        <div class="research-card">
+          <div class="title">2026下半年A股策略：科技+消费双轮驱动</div>
+          <div class="meta">顶点研究院 · 策略组</div>
+          <div class="abstract">展望下半年，宏观经济有望温和复苏，建议关注科技成长和消费复苏两大主线...</div>
+          <div class="footer">
+            <span class="tag tag-blue">策略</span>
+            <span class="text-muted">⭐ 4.8 · 阅读 1.2k</span>
+          </div>
+        </div>
+        <div class="research-card">
+          <div class="title">ETF配置专题：宽基+行业双优策略</div>
+          <div class="meta">华泰证券 · 产品组</div>
+          <div class="abstract">ETF作为低费率工具，适合长期配置。本文对比主流宽基与行业ETF表现...</div>
+          <div class="footer">
+            <span class="tag tag-orange">产品</span>
+            <span class="text-muted">⭐ 4.5 · 阅读 856</span>
+          </div>
+        </div>
+        <div class="research-card">
+          <div class="title">公募投顾组合"稳健成长"2026Q2调仓方案</div>
+          <div class="meta">顶点资产配置组</div>
+          <div class="abstract">基于宏观环境与组合表现，建议增持债券基金15%，减持科技主题基金10%...</div>
+          <div class="footer">
+            <span class="tag tag-green">策略</span>
+            <span class="text-muted">⭐ 4.9 · 阅读 632</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="height:1px; background:#f0f0f0; margin:16px 0;"></div>
+
+      <!-- 研报列表 -->
+      <div class="card-title">📋 最新研究报告</div>
+      <table>
+        <tr>
+          <th>报告标题</th>
+          <th>类型</th>
+          <th>机构/作者</th>
+          <th>发布日期</th>
+          <th>评分</th>
+          <th>阅读</th>
+          <th>操作</th>
+        </tr>
+        <tr>
+          <td><a>2026年宏观经济展望：稳中求进</a></td>
+          <td><span class="tag tag-blue">宏观</span></td>
+          <td>顶点研究院·宏观组</td>
+          <td>2026-07-05</td>
+          <td>⭐ 4.8</td>
+          <td>1,256</td>
+          <td><a>查看</a> | <a>分享</a></td>
+        </tr>
+        <tr>
+          <td><a>新能源行业深度研究：锂电产业链拐点已现</a></td>
+          <td><span class="tag tag-green">行业</span></td>
+          <td>华泰证券·新能源组</td>
+          <td>2026-07-04</td>
+          <td>⭐ 4.7</td>
+          <td>986</td>
+          <td><a>查看</a> | <a>分享</a></td>
+        </tr>
+        <tr>
+          <td><a>基金优选：2026下半年权益基金TOP20</a></td>
+          <td><span class="tag tag-orange">产品</span></td>
+          <td>顶点产品研究</td>
+          <td>2026-07-03</td>
+          <td>⭐ 4.9</td>
+          <td>2,134</td>
+          <td><a>查看</a> | <a>分享</a></td>
+        </tr>
+        <tr>
+          <td><a>债券市场周度观察：利率下行空间收窄</a></td>
+          <td><span class="tag tag-blue">宏观</span></td>
+          <td>中信证券·固收组</td>
+          <td>2026-07-02</td>
+          <td>⭐ 4.6</td>
+          <td>658</td>
+          <td><a>查看</a> | <a>分享</a></td>
+        </tr>
+        <tr>
+          <td><a>私募基金筛选与尽调方法论</a></td>
+          <td><span class="tag tag-orange">产品</span></td>
+          <td>顶点资产配置组</td>
+          <td>2026-07-01</td>
+          <td>⭐ 4.5</td>
+          <td>432</td>
+          <td><a>查看</a> | <a>分享</a></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 资产配置示例 -->
+    <div class="row">
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">📈 当前主推配置方案：稳健成长</div>
+          <div class="allocation-chart">
+            <div class="donut">
+              <div class="donut-center">
+                <div class="num">6.2%</div>
+                <div class="lbl">近1年收益</div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div><span class="color" style="background:#1890ff"></span>权益基金</div><div>35%</div></div>
+              <div class="legend-item"><div><span class="color" style="background:#52c41a"></span>债券基金</div><div>25%</div></div>
+              <div class="legend-item"><div><span class="color" style="background:#fa8c16"></span>货币基金</div><div>18%</div></div>
+              <div class="legend-item"><div><span class="color" style="background:#722ed1"></span>黄金ETF</div><div>12%</div></div>
+              <div class="legend-item"><div><span class="color" style="background:#f5222d"></span>现金</div><div>10%</div></div>
+            </div>
+          </div>
+          <div class="mt-16 flex gap-8">
+            <button class="btn btn-primary">查看详情</button>
+            <button class="btn">推荐给客户</button>
+            <button class="btn">历史业绩</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">🎯 策略回测数据</div>
+          <table>
+            <tr>
+              <th>策略名称</th>
+              <th>年化收益</th>
+              <th>最大回撤</th>
+              <th>夏普</th>
+              <th>状态</th>
+            </tr>
+            <tr>
+              <td>稳健成长</td>
+              <td class="up" style="color:#f5222d">+6.2%</td>
+              <td>-3.5%</td>
+              <td>1.85</td>
+              <td><span class="tag tag-green">运行中</span></td>
+            </tr>
+            <tr>
+              <td>积极进取</td>
+              <td class="up" style="color:#f5222d">+12.5%</td>
+              <td>-12.8%</td>
+              <td>1.32</td>
+              <td><span class="tag tag-green">运行中</span></td>
+            </tr>
+            <tr>
+              <td>保守防御</td>
+              <td class="up" style="color:#f5222d">+3.8%</td>
+              <td>-1.2%</td>
+              <td>2.15</td>
+              <td><span class="tag tag-green">运行中</span></td>
+            </tr>
+            <tr>
+              <td>全球配置</td>
+              <td class="up" style="color:#f5222d">+8.6%</td>
+              <td>-6.5%</td>
+              <td>1.55</td>
+              <td><span class="tag tag-orange">观察中</span></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

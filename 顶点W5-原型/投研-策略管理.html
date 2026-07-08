@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 策略管理</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+.stat-card .delta { font-size: 12px; color: #52c41a; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+.btn-danger { color: #f5222d; border-color: #f5222d; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+.tab-bar { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+.tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab:hover { color: #1890ff; }
+.tab.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; }
+
+.filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px; background: #fafafa; border-radius: 4px; margin-bottom: 16px; }
+.filter-bar select, .filter-bar input { padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 2px; font-size: 13px; }
+
+/* 策略详情面板 */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kv { display: flex; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 13px; }
+.kv .k { width: 100px; color: #999; }
+.kv .v { flex: 1; color: #333; }
+
+/* 因子编辑 */
+.factor-row { display: grid; grid-template-columns: 80px 1fr 100px 80px; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.factor-row:last-child { border-bottom: none; }
+.factor-name { font-weight: 500; }
+.factor-bar { height: 6px; background: #f0f0f0; border-radius: 3px; position: relative; overflow: hidden; }
+.factor-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #1890ff; border-radius: 3px; }
+.factor-weight { font-weight: 500; text-align: right; }
+.factor-cat { font-size: 11px; padding: 2px 6px; border-radius: 2px; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-success { color: #52c41a; }
+.text-danger { color: #f5222d; }
+
+.line-chart { height: 180px; background: linear-gradient(to top, #fafcff, #fff); border: 1px solid #f0f0f0; border-radius: 4px; position: relative; padding: 16px; }
+.line-chart svg { width: 100%; height: 100%; }
+.legend-inline { display: flex; gap: 16px; font-size: 12px; align-items: center; }
+.legend-inline .dot { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 4px; }
+
+/* 卡片视图 */
+.strategy-card { border: 1px solid #f0f0f0; border-radius: 4px; padding: 12px; cursor: pointer; transition: .2s; }
+.strategy-card:hover { border-color: #1890ff; box-shadow: 0 2px 8px rgba(24,144,255,.1); }
+.strategy-card .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.strategy-card .name { font-size: 14px; font-weight: 500; }
+.strategy-card .metrics { display: flex; gap: 12px; padding: 8px 0; border-top: 1px dashed #f0f0f0; border-bottom: 1px dashed #f0f0f0; }
+.strategy-card .metric { flex: 1; text-align: center; }
+.strategy-card .metric .v { font-size: 14px; font-weight: 500; margin-top: 2px; }
+.strategy-card .metric .l { font-size: 11px; color: #999; }
+.strategy-card .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #999; }
+
+/* .content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+
+
+    <div class="page-title">
+      <div>
+        <h1>🎯 策略管理中心 <span class="text-sm text-muted">· 86 个策略 · 32 个在运行</span></h1>
+        <div class="desc">W5 提供策略全生命周期管理：因子配置 → 回测验证 → 监控运行 → 调仓迭代</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">📥 导入策略</button>
+        <button class="btn">📊 策略对比</button>
+        <button class="btn btn-primary">+ 新建策略</button>
+      </div>
+    </div>
+
+    <!-- 顶部统计 -->
+    <div class="row">
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">运行中策略</div>
+          <div class="value">32</div>
+          <div class="delta">↑ 较上月 +5</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">观察中</div>
+          <div class="value">18</div>
+          <div class="delta">回测达标待上架</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">平均年化</div>
+          <div class="value text-success">+8.6%</div>
+          <div class="delta">超基准 3.2pct</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">风险预警</div>
+          <div class="value text-danger">3</div>
+          <div class="delta text-danger">需立即处理</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12" style="flex:1;">
+        <div class="card">
+          <!-- 主体两栏：左侧策略列表 + 右侧详情面板 -->
+          <div class="detail-grid">
+            <!-- 左：策略列表 -->
+            <div>
+              <div class="card-title">
+                <span>📋 策略列表</span>
+                <span class="text-muted text-sm">共 86 条</span>
+              </div>
+              <div class="filter-bar">
+                <select><option>全部状态</option><option>运行中</option><option>观察中</option><option>已暂停</option></select>
+                <select><option>全部类型</option><option>股票多头</option><option>股债混合</option><option>量化对冲</option><option>CTA</option></select>
+                <input type="text" placeholder="搜索策略名/标签">
+                <button class="btn btn-primary btn-sm">查询</button>
+              </div>
+              <table>
+                <tr>
+                  <th>策略名称</th>
+                  <th>类型</th>
+                  <th>年化</th>
+                  <th>夏普</th>
+                  <th>状态</th>
+                  <th>管理人</th>
+                </tr>
+                <tr style="background:#e6f7ff">
+                  <td><a style="color:#1890ff; font-weight:500">► 稳健成长 2026Q3</a></td>
+                  <td><span class="tag tag-blue">股债混合</span></td>
+                  <td class="text-danger">+6.2%</td>
+                  <td>1.85</td>
+                  <td><span class="tag tag-green">运行中</span></td>
+                  <td>张投顾</td>
+                </tr>
+                <tr>
+                  <td>积极进取</td>
+                  <td><span class="tag tag-red">股票多头</span></td>
+                  <td class="text-danger">+12.5%</td>
+                  <td>1.32</td>
+                  <td><span class="tag tag-green">运行中</span></td>
+                  <td>张投顾</td>
+                </tr>
+                <tr>
+                  <td>保守防御</td>
+                  <td><span class="tag tag-green">固收+</span></td>
+                  <td class="text-danger">+3.8%</td>
+                  <td>2.15</td>
+                  <td><span class="tag tag-green">运行中</span></td>
+                  <td>李研究员</td>
+                </tr>
+                <tr>
+                  <td>全球配置 QDII</td>
+                  <td><span class="tag tag-purple">全球配置</span></td>
+                  <td class="text-danger">+8.6%</td>
+                  <td>1.55</td>
+                  <td><span class="tag tag-orange">观察中</span></td>
+                  <td>王研究员</td>
+                </tr>
+                <tr>
+                  <td>量化中性 1 号</td>
+                  <td><span class="tag tag-blue">量化对冲</span></td>
+                  <td class="text-danger">+9.8%</td>
+                  <td>1.95</td>
+                  <td><span class="tag tag-green">运行中</span></td>
+                  <td>陈研究员</td>
+                </tr>
+                <tr>
+                  <td>CTA 趋势跟踪</td>
+                  <td><span class="tag tag-orange">CTA</span></td>
+                  <td class="text-danger">+15.2%</td>
+                  <td>1.45</td>
+                  <td><span class="tag tag-green">运行中</span></td>
+                  <td>赵研究员</td>
+                </tr>
+                <tr>
+                  <td>红利低波</td>
+                  <td><span class="tag tag-red">股票多头</span></td>
+                  <td class="text-danger">+10.5%</td>
+                  <td>1.62</td>
+                  <td><span class="tag tag-orange">观察中</span></td>
+                  <td>李研究员</td>
+                </tr>
+                <tr>
+                  <td>行业轮动 AI</td>
+                  <td><span class="tag tag-blue">量化</span></td>
+                  <td class="text-danger">+18.6%</td>
+                  <td>1.28</td>
+                  <td><span class="tag tag-red">预警</span></td>
+                  <td>陈研究员</td>
+                </tr>
+              </table>
+
+              <div class="flex" style="justify-content:center; margin-top:12px; gap:6px; font-size:12px;">
+                <a>‹</a><a style="color:#1890ff; font-weight:500;">1</a><a>2</a><a>3</a><a>...</a><a>11</a><a>›</a>
+                <span class="text-muted" style="margin-left:8px">共 86 条</span>
+              </div>
+            </div>
+
+            <!-- 右：策略详情面板 -->
+            <div>
+              <div class="card-title">
+                <span>📑 策略详情 <span class="text-muted text-sm">· 稳健成长 2026Q3</span></span>
+                <div class="flex gap-8">
+                  <a class="text-sm">📊 回测</a>
+                  <a class="text-sm">📋 复制</a>
+                  <button class="btn btn-sm">编辑</button>
+                </div>
+              </div>
+
+              <!-- 基本信息 -->
+              <div style="background:#fafafa; padding:12px; border-radius:4px; margin-bottom:12px;">
+                <div class="kv"><span class="k">策略名称</span><span class="v">稳健成长 2026Q3 <span class="tag tag-blue">v2.3</span></span></div>
+                <div class="kv"><span class="k">策略类型</span><span class="v">股债混合 / 中低风险</span></div>
+                <div class="kv"><span class="k">运行区间</span><span class="v">2024-08-01 ~ 至今 (666 天)</span></div>
+                <div class="kv"><span class="k">管理规模</span><span class="v">¥ 4.82 亿 <span class="text-sm text-muted">（签约客户 1,256 人）</span></span></div>
+                <div class="kv"><span class="k">策略描述</span><span class="v text-sm text-muted">基于顶点研究院「稳中求进」宏观判断，权益 35% + 债券 25% + 货币 18% + 黄金 12% + 现金 10%，夏普 1.85，适合 C2 稳健型客户长期持有</span></div>
+              </div>
+
+              <!-- 关键指标 -->
+              <div class="row" style="margin-bottom:0;">
+                <div class="col-4" style="flex:1;"><div class="stat-card" style="padding:10px;"><div class="label">年化</div><div class="value text-success" style="font-size:18px;">+6.2%</div></div></div>
+                <div class="col-4" style="flex:1;"><div class="stat-card" style="padding:10px;"><div class="label">夏普</div><div class="value" style="font-size:18px;">1.85</div></div></div>
+                <div class="col-4" style="flex:1;"><div class="stat-card" style="padding:10px;"><div class="label">最大回撤</div><div class="value text-danger" style="font-size:18px;">-3.5%</div></div></div>
+              </div>
+
+              <!-- 净值曲线 -->
+              <div class="card-title" style="margin-top:12px;">📈 净值曲线（近1年）</div>
+              <div class="line-chart">
+                <svg viewBox="0 0 400 140" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#1890ff" stop-opacity="0.3"/>
+                      <stop offset="100%" stop-color="#1890ff" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- 网格 -->
+                  <line x1="0" y1="35" x2="400" y2="35" stroke="#f0f0f0"/>
+                  <line x1="0" y1="70" x2="400" y2="70" stroke="#f0f0f0"/>
+                  <line x1="0" y1="105" x2="400" y2="105" stroke="#f0f0f0"/>
+                  <!-- 基准 -->
+                  <polyline points="0,90 50,85 100,82 150,78 200,80 250,72 300,75 350,68 400,65" stroke="#999" stroke-dasharray="3 2" fill="none"/>
+                  <!-- 主策略 -->
+                  <polyline points="0,95 50,88 100,80 150,72 200,68 250,55 300,50 350,42 400,30" stroke="#1890ff" fill="none" stroke-width="2"/>
+                  <polygon points="0,95 50,88 100,80 150,72 200,68 250,55 300,50 350,42 400,30 400,140 0,140" fill="url(#g1)"/>
+                </svg>
+                <div class="legend-inline" style="position:absolute; top:6px; right:12px;">
+                  <span><span class="dot" style="background:#1890ff"></span>稳健成长</span>
+                  <span><span class="dot" style="background:#999"></span>沪深300</span>
+                </div>
+              </div>
+
+              <!-- 操作 -->
+              <div class="flex gap-8 mt-16" style="flex-wrap:wrap;">
+                <button class="btn">📊 详细回测</button>
+                <button class="btn">🔄 调仓建议</button>
+                <button class="btn">📤 推荐给客户</button>
+                <button class="btn">📋 持仓穿透</button>
+                <button class="btn btn-danger">⏸ 暂停</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 因子配置面板 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧬 因子配置 <span class="text-muted text-sm">· W5 因子库已内置 86 个，200+ → 智能筛选至 8-12 个核心因子，省去恒生手动调配 200+ 因子的工作</span></span>
+        <div class="flex gap-8">
+          <button class="btn btn-sm">🤖 AI 推荐权重</button>
+          <button class="btn btn-sm">📊 因子分析</button>
+          <button class="btn btn-sm btn-primary">保存为新版本</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-6">
+          <div class="filter-bar">
+            <span class="text-sm text-muted">类别：</span>
+            <select><option>全部</option><option>宏观因子</option><option>风格因子</option><option>行业因子</option></select>
+            <input type="text" placeholder="搜索因子">
+          </div>
+
+          <div class="factor-row">
+            <div class="factor-name">宏观周期</div>
+            <div class="factor-bar"><div class="fill" style="width:85%; background:#1890ff"></div></div>
+            <div class="factor-weight">25%</div>
+            <span class="factor-cat tag-blue">宏观</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">估值因子</div>
+            <div class="factor-bar"><div class="fill" style="width:60%; background:#52c41a"></div></div>
+            <div class="factor-weight">18%</div>
+            <span class="factor-cat tag-green">风格</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">成长因子</div>
+            <div class="factor-bar"><div class="fill" style="width:50%; background:#52c41a"></div></div>
+            <div class="factor-weight">15%</div>
+            <span class="factor-cat tag-green">风格</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">质量因子</div>
+            <div class="factor-bar"><div class="fill" style="width:40%; background:#fa8c16"></div></div>
+            <div class="factor-weight">12%</div>
+            <span class="factor-cat tag-orange">风格</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">动量因子</div>
+            <div class="factor-bar"><div class="fill" style="width:25%; background:#fa8c16"></div></div>
+            <div class="factor-weight">8%</div>
+            <span class="factor-cat tag-orange">风格</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">波动率因子</div>
+            <div class="factor-bar"><div class="fill" style="width:20%; background:#722ed1"></div></div>
+            <div class="factor-weight">6%</div>
+            <span class="factor-cat tag-purple">风险</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">利率敏感</div>
+            <div class="factor-bar"><div class="fill" style="width:18%; background:#1890ff"></div></div>
+            <div class="factor-weight">5%</div>
+            <span class="factor-cat tag-blue">宏观</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">流动性因子</div>
+            <div class="factor-bar"><div class="fill" style="width:15%; background:#722ed1"></div></div>
+            <div class="factor-weight">4%</div>
+            <span class="factor-cat tag-purple">风险</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">情绪因子</div>
+            <div class="factor-bar"><div class="fill" style="width:12%; background:#f5222d"></div></div>
+            <div class="factor-weight">4%</div>
+            <span class="factor-cat tag-red">另类</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-name">ESG 因子</div>
+            <div class="factor-bar"><div class="fill" style="width:10%; background:#52c41a"></div></div>
+            <div class="factor-weight">3%</div>
+            <span class="factor-cat tag-green">风格</span>
+          </div>
+
+          <div class="text-muted text-sm mt-12">权重合计：100%（系统已校验）</div>
+        </div>
+
+        <div class="col-6">
+          <!-- 因子贡献度/相关性矩阵 -->
+          <div class="card-title">🔍 因子贡献度分析（近6月）</div>
+          <table>
+            <tr>
+              <th>因子</th>
+              <th>IC</th>
+              <th>胜率</th>
+              <th>贡献</th>
+              <th>评级</th>
+            </tr>
+            <tr><td>宏观周期</td><td>0.086</td><td>68%</td><td class="text-success">+1.85%</td><td><span class="tag tag-green">★★★★★</span></td></tr>
+            <tr><td>估值因子</td><td>0.072</td><td>62%</td><td class="text-success">+1.32%</td><td><span class="tag tag-green">★★★★</span></td></tr>
+            <tr><td>成长因子</td><td>0.058</td><td>58%</td><td class="text-success">+1.05%</td><td><span class="tag tag-green">★★★★</span></td></tr>
+            <tr><td>质量因子</td><td>0.045</td><td>55%</td><td class="text-success">+0.82%</td><td><span class="tag tag-blue">★★★</span></td></tr>
+            <tr><td>动量因子</td><td>0.038</td><td>52%</td><td class="text-success">+0.65%</td><td><span class="tag tag-blue">★★★</span></td></tr>
+            <tr><td>波动率</td><td>-0.012</td><td>45%</td><td class="text-danger">-0.18%</td><td><span class="tag tag-orange">★</span></td></tr>
+            <tr><td>情绪因子</td><td>-0.025</td><td>42%</td><td class="text-danger">-0.35%</td><td><span class="tag tag-red">✗</span></td></tr>
+          </table>
+
+          <div style="background:#fffbe6; border-left:3px solid #fa8c16; padding:10px 14px; border-radius:2px; margin-top:12px; font-size:12px;">
+            💡 <b>AI 调权建议</b>：「情绪因子」近 6 月贡献为负，建议降低至 2%，并提升「质量因子」至 14%；预计新组合夏普可从 1.85 提升至 <b>1.95</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卡片视图：策略全景 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎨 策略全景 <span class="text-muted text-sm">· 卡片视图，便于横向对比</span></span>
+        <div class="flex gap-8 text-sm">
+          <a>列表</a><a style="color:#1890ff; font-weight:500;">卡片</a>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-4">
+          <div class="strategy-card">
+            <div class="header">
+              <div class="name">稳健成长 2026Q3</div>
+              <span class="tag tag-green">运行中</span>
+            </div>
+            <div class="text-sm text-muted">股债混合 · 中低风险</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">年化</div><div class="v text-danger">+6.2%</div></div>
+              <div class="metric"><div class="l">夏普</div><div class="v">1.85</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-3.5%</div></div>
+            </div>
+            <div class="footer"><span>规模 ¥4.82亿</span><span>1256 客户</span></div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="strategy-card">
+            <div class="header">
+              <div class="name">积极进取</div>
+              <span class="tag tag-green">运行中</span>
+            </div>
+            <div class="text-sm text-muted">股票多头 · 中高风险</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">年化</div><div class="v text-danger">+12.5%</div></div>
+              <div class="metric"><div class="l">夏普</div><div class="v">1.32</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-12.8%</div></div>
+            </div>
+            <div class="footer"><span>规模 ¥2.16亿</span><span>832 客户</span></div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="strategy-card">
+            <div class="header">
+              <div class="name">行业轮动 AI</div>
+              <span class="tag tag-red">预警</span>
+            </div>
+            <div class="text-sm text-muted">量化策略 · 高风险</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">年化</div><div class="v text-danger">+18.6%</div></div>
+              <div class="metric"><div class="l">夏普</div><div class="v">1.28</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-18.5%</div></div>
+            </div>
+            <div class="footer"><span>规模 ¥0.86亿</span><span>215 客户</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

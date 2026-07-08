@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 顾客服务模块</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+.sb-item .icon { width: 18px; margin-right: 8px; }
+.sb-item a { color: inherit; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+.card-title .actions { font-size: 12px; font-weight: normal; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+
+.tab-bar { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+.tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab:hover { color: #1890ff; }
+.tab.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; }
+
+.journey { display: flex; gap: 0; }
+.journey-step { flex: 1; text-align: center; position: relative; padding: 12px 8px; }
+.journey-step::after { content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 8px solid #1890ff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; z-index: 2; }
+.journey-step:last-child::after { display: none; }
+.journey-step .circle { width: 36px; height: 36px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 4px; }
+.journey-step.done .circle { background: #52c41a; }
+.journey-step.current .circle { background: #fa8c16; box-shadow: 0 0 0 4px rgba(250,140,22,.2); }
+.journey-step .name { font-size: 12px; color: #333; }
+.journey-step.current .name { color: #fa8c16; font-weight: 500; }
+
+.customer-card { display: flex; gap: 16px; padding: 12px; border: 1px solid #f0f0f0; border-radius: 4px; margin-bottom: 8px; }
+.customer-card:hover { border-color: #1890ff; }
+.customer-avatar { width: 48px; height: 48px; border-radius: 50%; background: #1890ff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.customer-info { flex: 1; }
+.customer-info .name { font-weight: 500; font-size: 14px; }
+.customer-info .tags { margin-top: 4px; }
+.customer-info .meta { color: #999; font-size: 12px; margin-top: 4px; }
+.customer-actions { display: flex; flex-direction: column; gap: 4px; }
+
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+
+/* SIDEBAR_V2_MARKER_20260708 */
+.layout-v2 { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+.content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a data-nav="research">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item active" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 顾 / 客户画像</div>
+
+    <div class="page-title">
+      <div>
+        <h1>👥 客户详情 - 王女士（VIP001）</h1>
+        <div class="desc">客户编号：VIP001 · 高净值客户 · AUM 820万 · 风险等级 C4</div>
+      </div>
+      <div>
+        <button class="btn">📞 联系</button>
+        <button class="btn">📤 分享</button>
+        <button class="btn btn-primary">+ 新建服务计划</button>
+      </div>
+    </div>
+
+    <!-- 客户全旅程 -->
+    <div class="card">
+      <div class="card-title">🗺️ 客户全旅程陪伴进度</div>
+      <div class="journey">
+        <div class="journey-step done"><div class="circle">✓</div><div class="name">开户</div></div>
+        <div class="journey-step done"><div class="circle">✓</div><div class="name">风险评估</div></div>
+        <div class="journey-step done"><div class="circle">✓</div><div class="name">资产配置</div></div>
+        <div class="journey-step current"><div class="circle">4</div><div class="name">产品持有</div></div>
+        <div class="journey-step"><div class="circle">5</div><div class="name">投后管理</div></div>
+        <div class="journey-step"><div class="circle">6</div><div class="name">复购/续约</div></div>
+        <div class="journey-step"><div class="circle">7</div><div class="name">客户转介</div></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- 客户基本信息 -->
+      <div class="col-4">
+        <div class="card">
+          <div class="card-title">基本信息</div>
+          <div style="text-align:center; padding:16px 0;">
+            <div style="width:80px; height:80px; border-radius:50%; background:#1890ff; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:32px;">王</div>
+            <div style="font-size:18px; font-weight:500; margin-top:8px;">王女士</div>
+            <div class="text-muted text-sm">VIP001 · 45岁</div>
+            <div class="mt-8">
+              <span class="tag tag-orange">高净值</span>
+              <span class="tag tag-blue">C4</span>
+              <span class="tag tag-green">活跃</span>
+            </div>
+          </div>
+          <table>
+            <tr><td class="text-muted">手机</td><td>138****8888</td></tr>
+            <tr><td class="text-muted">职业</td><td>私企业主</td></tr>
+            <tr><td class="text-muted">年收入</td><td>500-1000万</td></tr>
+            <tr><td class="text-muted">风险偏好</td><td>稳健成长</td></tr>
+            <tr><td class="text-muted">投资期限</td><td>中长期（3-5年）</td></tr>
+            <tr><td class="text-muted">客户来源</td><td>老客户转介</td></tr>
+            <tr><td class="text-muted">签约投顾</td><td>张投顾（您）</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 客户画像 -->
+      <div class="col-8">
+        <div class="card">
+          <div class="card-title">
+            🧠 客户智能画像（AI生成）
+            <span class="actions"><a>查看原始数据</a> | <a>画像说明</a></span>
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <div class="card" style="background:#fafafa; margin-bottom:0;">
+                <div class="card-title">💰 资产概览</div>
+                <table>
+                  <tr><td>总AUM</td><td style="text-align:right; font-weight:600;">¥8,200,000</td></tr>
+                  <tr><td>较上月</td><td style="text-align:right; color:#f5222d;">+12.5% (+92万)</td></tr>
+                  <tr><td>本月收益</td><td style="text-align:right; color:#f5222d;">+¥86,500 (+1.05%)</td></tr>
+                  <tr><td>持仓产品数</td><td style="text-align:right;">8 只</td></tr>
+                </table>
+                <div class="mt-8 text-muted text-sm">持仓分布：基金45% 理财20% 股票25% 保险10%</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card" style="background:#fafafa; margin-bottom:0;">
+                <div class="card-title">🎯 关键标签</div>
+                <div class="mt-8">
+                  <span class="tag tag-orange">传承需求</span>
+                  <span class="tag tag-blue">稳健型</span>
+                  <span class="tag tag-green">长期持有</span>
+                  <span class="tag tag-orange">家庭主妇</span>
+                  <span class="tag tag-blue">关注子女教育</span>
+                  <span class="tag tag-red">近期大额赎回</span>
+                </div>
+                <div class="mt-8 text-muted text-sm">⚠️ 风险信号：单日赎回50万，需关注流失风险</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-16">
+            <div class="card-title">📈 行为特征分析</div>
+            <div class="row">
+              <div class="col-4">
+                <div class="text-muted text-sm">交易频率</div>
+                <div style="font-size:18px; font-weight:600;">低频</div>
+                <div class="text-muted text-sm">月均 2-3 次</div>
+              </div>
+              <div class="col-4">
+                <div class="text-muted text-sm">App活跃度</div>
+                <div style="font-size:18px; font-weight:600;">中</div>
+                <div class="text-muted text-sm">日均打开 3.2 次</div>
+              </div>
+              <div class="col-4">
+                <div class="text-muted text-sm">内容偏好</div>
+                <div style="font-size:18px; font-weight:600;">市场解读</div>
+                <div class="text-muted text-sm">关注宏观+基金</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 持仓明细 -->
+    <div class="row">
+      <div class="col-8">
+        <div class="card">
+          <div class="card-title">
+            💼 当前持仓明细
+            <span class="actions"><a>+ 添加持仓</a> | <a>调仓建议</a></span>
+          </div>
+          <table>
+            <tr>
+              <th>产品名称</th>
+              <th>类型</th>
+              <th>市值</th>
+              <th>占比</th>
+              <th>收益</th>
+              <th>操作</th>
+            </tr>
+            <tr>
+              <td><a>稳健成长投顾组合</a></td>
+              <td><span class="tag tag-blue">投顾组合</span></td>
+              <td>¥2,800,000</td>
+              <td>34.1%</td>
+              <td style="color:#f5222d;">+8.2%</td>
+              <td><a>调仓</a></td>
+            </tr>
+            <tr>
+              <td>沪深300ETF</td>
+              <td><span class="tag tag-green">ETF</span></td>
+              <td>¥1,200,000</td>
+              <td>14.6%</td>
+              <td style="color:#f5222d;">+3.5%</td>
+              <td><a>交易</a></td>
+            </tr>
+            <tr>
+              <td>XX私募债券基金</td>
+              <td><span class="tag tag-orange">私募</span></td>
+              <td>¥1,500,000</td>
+              <td>18.3%</td>
+              <td style="color:#f5222d;">+4.8%</td>
+              <td><a>详情</a></td>
+            </tr>
+            <tr>
+              <td>季季鑫 90 天</td>
+              <td><span class="tag tag-gray">理财</span></td>
+              <td>¥1,000,000</td>
+              <td>12.2%</td>
+              <td style="color:#f5222d;">+2.1%</td>
+              <td><a>续约</a></td>
+            </tr>
+            <tr>
+              <td>增额终身寿</td>
+              <td><span class="tag tag-red">保险</span></td>
+              <td>¥800,000</td>
+              <td>9.8%</td>
+              <td style="color:#999;">锁定期</td>
+              <td><a>详情</a></td>
+            </tr>
+            <tr>
+              <td>货币基金</td>
+              <td><span class="tag tag-gray">现金类</span></td>
+              <td>¥500,000</td>
+              <td>6.1%</td>
+              <td style="color:#f5222d;">+0.8%</td>
+              <td><a>赎回</a></td>
+            </tr>
+            <tr>
+              <td>科技成长主题基金</td>
+              <td><span class="tag tag-blue">公募</span></td>
+              <td>¥400,000</td>
+              <td>4.9%</td>
+              <td style="color:#52c41a;">-2.3%</td>
+              <td><a>调仓</a></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 客户旅程事件 -->
+      <div class="col-4">
+        <div class="card">
+          <div class="card-title">
+            📅 近期服务记录
+            <span class="actions"><a>全部记录</a></span>
+          </div>
+          <div style="border-left:2px solid #f0f0f0; padding-left:16px; margin-left:8px;">
+            <div style="position:relative; padding:8px 0;">
+              <div style="position:absolute; left:-22px; top:12px; width:8px; height:8px; border-radius:50%; background:#f5222d;"></div>
+              <div class="text-sm text-muted">2026-07-06 10:23</div>
+              <div style="font-weight:500; margin-top:2px;">⚠️ 大额赎回预警</div>
+              <div class="text-sm text-muted">赎回货币基金 50万</div>
+              <div class="mt-8"><a>立即跟进</a></div>
+            </div>
+            <div style="position:relative; padding:8px 0;">
+              <div style="position:absolute; left:-22px; top:12px; width:8px; height:8px; border-radius:50%; background:#1890ff;"></div>
+              <div class="text-sm text-muted">2026-07-05 14:30</div>
+              <div style="font-weight:500; margin-top:2px;">📞 电话沟通</div>
+              <div class="text-sm text-muted">讨论下半年配置策略</div>
+            </div>
+            <div style="position:relative; padding:8px 0;">
+              <div style="position:absolute; left:-22px; top:12px; width:8px; height:8px; border-radius:50%; background:#52c41a;"></div>
+              <div class="text-sm text-muted">2026-07-01 09:15</div>
+              <div style="font-weight:500; margin-top:2px;">✅ 风险评估更新</div>
+              <div class="text-sm text-muted">风险等级 C3→C4</div>
+            </div>
+            <div style="position:relative; padding:8px 0;">
+              <div style="position:absolute; left:-22px; top:12px; width:8px; height:8px; border-radius:50%; background:#1890ff;"></div>
+              <div class="text-sm text-muted">2026-06-28 11:00</div>
+              <div style="font-weight:500; margin-top:2px;">📤 发送月报</div>
+              <div class="text-sm text-muted">6月投资月报</div>
+            </div>
+            <div style="position:relative; padding:8px 0;">
+              <div style="position:absolute; left:-22px; top:12px; width:8px; height:8px; border-radius:50%; background:#fa8c16;"></div>
+              <div class="text-sm text-muted">2026-06-15 16:00</div>
+              <div style="font-weight:500; margin-top:2px;">💰 申购成功</div>
+              <div class="text-sm text-muted">XX私募债券基金 100万</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 智能建议 -->
+    <div class="card">
+      <div class="card-title">🤖 AI 投顾建议</div>
+      <div class="row">
+        <div class="col-4">
+          <div class="card" style="background:linear-gradient(135deg, #e6f7ff 0%, #f0f5ff 100%); margin-bottom:0;">
+            <div class="text-muted text-sm">紧急建议</div>
+            <div style="font-weight:500; margin:8px 0;">⚠️ 关注客户赎回原因</div>
+            <div class="text-sm">客户近期大额赎回，建议立即电话沟通。AI分析：可能受到近期市场波动影响，加上对资金流动性的需求。</div>
+            <button class="btn btn-primary btn-sm mt-8">📞 一键拨号</button>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card" style="background:linear-gradient(135deg, #f6ffed 0%, #fffbe6 100%); margin-bottom:0;">
+            <div class="text-muted text-sm">资产再平衡建议</div>
+            <div style="font-weight:500; margin:8px 0;">📊 调整权益类配置</div>
+            <div class="text-sm">当前权益类占比45%，建议减持5%科技主题基金，增持稳健型私募债券。</div>
+            <button class="btn btn-primary btn-sm mt-8">生成调仓方案</button>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card" style="background:linear-gradient(135deg, #fff7e6 0%, #fff1f0 100%); margin-bottom:0;">
+            <div class="text-muted text-sm">增值服务建议</div>
+            <div style="font-weight:500; margin:8px 0;">🎁 推荐家族信托</div>
+            <div class="text-sm">客户标签含"传承需求"，且为私企业主，建议推荐家族信托+保险金信托组合方案。</div>
+            <button class="btn btn-primary btn-sm mt-8">查看方案</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

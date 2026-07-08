@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 数据检索</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+.btn-lg { padding: 10px 24px; font-size: 14px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+/* 巨号搜索框 */
+.hero-search { background: linear-gradient(135deg, #001529 0%, #003a8c 100%); padding: 32px; border-radius: 4px; color: #fff; text-align: center; margin-bottom: 16px; }
+.hero-search h2 { font-size: 24px; margin-bottom: 8px; font-weight: 500; }
+.hero-search .sub { color: rgba(255,255,255,.65); font-size: 13px; margin-bottom: 24px; }
+.search-box { max-width: 760px; margin: 0 auto; display: flex; }
+.search-box input { flex: 1; height: 48px; padding: 0 16px; border-radius: 4px 0 0 4px; border: none; font-size: 16px; outline: none; }
+.search-box button { padding: 0 24px; background: #1890ff; color: #fff; border: none; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 15px; }
+.search-box.ai-btn { background: #722ed1; }
+.search-tags { margin-top: 16px; font-size: 12px; }
+.search-tags span { margin: 0 8px; cursor: pointer; }
+.search-tags span:hover { color: #1890ff; }
+
+/* 检索分类卡片 */
+.cat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.cat-card { background: #fff; border-radius: 4px; padding: 16px; cursor: pointer; text-align: center; border: 1px solid #f0f0f0; }
+.cat-card:hover { border-color: #1890ff; box-shadow: 0 2px 8px rgba(24,144,255,.15); }
+.cat-card .icon { font-size: 28px; margin-bottom: 8px; }
+.cat-card .name { font-size: 13px; font-weight: 500; }
+.cat-card .count { font-size: 11px; color: #999; margin-top: 4px; }
+
+/* 数据库列表 */
+.db-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.db-card { border: 1px solid #f0f0f0; border-radius: 4px; padding: 12px; cursor: pointer; }
+.db-card:hover { border-color: #1890ff; }
+.db-card .name { font-size: 13px; font-weight: 500; }
+.db-card .desc { font-size: 11px; color: #999; margin: 4px 0; }
+.db-card .meta { display: flex; justify-content: space-between; font-size: 11px; }
+.db-card .badge { padding: 1px 6px; border-radius: 2px; font-size: 10px; }
+
+/* 检索结果 */
+.search-summary { padding: 12px 16px; background: #fafcff; border-left: 3px solid #1890ff; border-radius: 2px; margin-bottom: 16px; }
+
+.kv { display: flex; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 13px; }
+.kv .k { width: 110px; color: #999; }
+.kv .v { flex: 1; color: #333; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-danger { color: #f5222d; }
+.text-success { color: #52c41a; }
+
+/* 股票价格条 */
+.price-row { display: flex; gap: 24px; padding: 8px 0; align-items: baseline; }
+.price-row .label { font-size: 12px; color: #999; width: 60px; }
+.price-row .value { font-size: 14px; font-weight: 500; }
+.price-row .change { font-size: 13px; }
+
+/* 历史数据表 */
+.data-table th { font-family: 'Consolas', monospace; font-size: 12px; text-align: right; padding: 6px 8px; }
+.data-table td { font-family: 'Consolas', monospace; font-size: 12px; text-align: right; padding: 6px 8px; }
+.data-table .t-name { text-align: left; }
+
+.chart-svg-box { background: #fafcff; border: 1px solid #f0f0f0; border-radius: 4px; padding: 16px; }
+
+/* SIDEBAR_V2_MARKER_20260708 */
+.layout-v2 { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+.content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a data-nav="research">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 投 / 数据检索</div>
+
+    <div class="page-title">
+      <div>
+        <h1>🔍 数据检索中心</h1>
+        <div class="desc">汇聚顶点 LiveData 灵动数据平台 + 上海复融投研数据库，统一检索入口</div>
+      </div>
+    </div>
+
+    <!-- 英雄搜索区 -->
+    <div class="hero-search">
+      <h2>🧠 一站式投研数据搜索</h2>
+      <div class="sub">支持 86 类数据源、500+ 维度、全市场标的语义检索</div>
+      <div class="search-box">
+        <input type="text" placeholder="试试搜索：「宁德时代近5年财务」「半导体行业当前PE」「新能源汽车销量同比」" value="宁德时代" />
+        <button>🔍 搜索</button>
+        <button class="ai-btn">🤖 AI 问答</button>
+      </div>
+      <div class="search-tags">
+        <span class="text-muted">热搜：</span>
+        <span>美联储降息</span><span>·</span>
+        <span>新能源车销量</span><span>·</span>
+        <span>半导体板块 PE</span><span>·</span>
+        <span>贵州茅台分红</span><span>·</span>
+        <span>债券收益率曲线</span><span>·</span>
+        <span>ETF 资金流向</span>
+      </div>
+    </div>
+
+    <!-- 检索分类 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📂 数据分类索引</span>
+        <a class="text-sm">查看全部 86 类数据源 ›</a>
+      </div>
+
+      <div class="cat-grid">
+        <div class="cat-card">
+          <div class="icon">📈</div>
+          <div class="name">股票基础数据</div>
+          <div class="count">6,852 只标的</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">💰</div>
+          <div class="name">基金/净值数据</div>
+          <div class="count">15,628 只产品</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">📊</div>
+          <div class="name">指数/行情数据</div>
+          <div class="count">3,256 条指数</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">📉</div>
+          <div class="name">债券收益率</div>
+          <div class="count">国债/政金/地方/信用</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">🌐</div>
+          <div class="name">宏观经济</div>
+          <div class="count">GDP/CPI/PMI/M2</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">🏭</div>
+          <div class="name">行业数据</div>
+          <div class="count">31 大类 108 子类</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">📑</div>
+          <div class="name">研报/财报</div>
+          <div class="count">2,348 篇/年</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">📰</div>
+          <div class="name">新闻舆情</div>
+          <div class="count">500+ 媒体源</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">🛡️</div>
+          <div class="name">监管政策</div>
+          <div class="count">证监会/交易所</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">💵</div>
+          <div class="name">资金流向</div>
+          <div class="count">北向/主力/ETF</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">📅</div>
+          <div class="name">日历事件</div>
+          <div class="count">财报/分红/解禁</div>
+        </div>
+        <div class="cat-card">
+          <div class="icon">🔮</div>
+          <div class="name">衍生数据</div>
+          <div class="count">期货/期权/互换</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据源 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🗄️ 常用数据源 <span class="text-muted text-sm">· 已对接 86 个</span></span>
+        <a class="text-sm">管理数据源 ›</a>
+      </div>
+
+      <div class="db-grid">
+        <div class="db-card">
+          <div class="name">顶点 LiveData</div>
+          <div class="desc">顶点自有实时行情数据库</div>
+          <div class="meta">
+            <span class="badge tag-blue">实时</span>
+            <span class="text-muted">6,852 标的</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">上海复融投研</div>
+          <div class="desc">顶点子公司宏观 + 行业数据</div>
+          <div class="meta">
+            <span class="badge tag-green">日频</span>
+            <span class="text-muted">108 子行业</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">Wind 数据</div>
+          <div class="desc">第三方行情/财务数据库</div>
+          <div class="meta">
+            <span class="badge tag-blue">实时</span>
+            <span class="text-muted">15,628 产品</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">东方财富 Choice</div>
+          <div class="desc">第三方资讯/资金流数据</div>
+          <div class="meta">
+            <span class="badge tag-blue">实时</span>
+            <span class="text-muted">5 类专题</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">通联数据</div>
+          <div class="desc">高频/另类数据（电商、卫星等）</div>
+          <div class="meta">
+            <span class="badge tag-orange">日频</span>
+            <span class="text-muted">28 类</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">证监会/交易所</div>
+          <div class="desc">监管政策/公告/批文</div>
+          <div class="meta">
+            <span class="badge tag-red">权威</span>
+            <span class="text-muted">3,256 文件/年</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">国家统计局</div>
+          <div class="desc">宏观数据（GDP/CPI/PPI）</div>
+          <div class="meta">
+            <span class="badge tag-green">月频</span>
+            <span class="text-muted">500+ 指标</span>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="name">中国人民银行</div>
+          <div class="desc">货币/利率/汇率数据</div>
+          <div class="meta">
+            <span class="badge tag-blue">实时</span>
+            <span class="text-muted">86 指标</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 检索结果示例：宁德时代 -->
+    <div class="card">
+      <div class="search-summary">
+        🔍 <b>「宁德时代」</b> 检索结果 · 共找到 <b>2,856</b> 条数据 · 耗时 <b style="color:#52c41a">0.18 秒</b>
+        <span style="float:right;">
+          <select style="padding:3px 6px;"><option>按相关度</option><option>按时间</option><option>按热度</option></select>
+        </span>
+      </div>
+
+      <div class="row">
+        <div class="col-8">
+          <!-- 股票快览 -->
+          <div class="card-title">📊 个股快览 · 宁德时代（300750.SZ）</div>
+
+          <div style="display:flex; align-items:center; gap:16px; padding:16px; background:#fafcff; border-radius:4px; margin-bottom:12px;">
+            <div style="flex:1;">
+              <div style="font-size:18px; font-weight:500;">宁德时代 <span class="text-muted text-sm">300750.SZ · 创业板</span></div>
+              <div style="display:flex; gap:24px; margin-top:8px;">
+                <div>
+                  <div class="text-sm text-muted">最新价</div>
+                  <div style="font-size:22px; color:#f5222d; font-weight:500;">¥ 248.50</div>
+                </div>
+                <div>
+                  <div class="text-sm text-muted">涨跌</div>
+                  <div style="font-size:18px; color:#f5222d;">+6.85 (+2.83%)</div>
+                </div>
+                <div>
+                  <div class="text-sm text-muted">成交量</div>
+                  <div style="font-size:14px;">3,856 万手</div>
+                </div>
+                <div>
+                  <div class="text-sm text-muted">成交额</div>
+                  <div style="font-size:14px;">¥ 95.6 亿</div>
+                </div>
+                <div>
+                  <div class="text-sm text-muted">总市值</div>
+                  <div style="font-size:14px;">¥ 10,956 亿</div>
+                </div>
+                <div>
+                  <div class="text-sm text-muted">PE(TTM)</div>
+                  <div style="font-size:14px;">22.5x</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-8">
+              <button class="btn btn-primary btn-sm">⭐ 加自选</button>
+              <button class="btn btn-sm">📊 查看详情</button>
+              <button class="btn btn-sm">📤 推荐给客户</button>
+            </div>
+          </div>
+
+          <!-- K 线图 -->
+          <div class="chart-svg-box">
+            <div class="flex" style="justify-content:space-between; margin-bottom:8px;">
+              <div style="font-size:13px; font-weight:500;">日 K 线（近 60 日）</div>
+              <div class="flex gap-8 text-sm">
+                <a>日</a><a style="color:#1890ff;font-weight:500;">周</a><a>月</a>
+                <a>|</a>
+                <a>前复权</a><a>不复权</a>
+                <a>|</a>
+                <a>+ MA</a><a>+ MACD</a><a>+ BOLL</a>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+              <line x1="0" y1="50" x2="600" y2="50" stroke="#f0f0f0"/>
+              <line x1="0" y1="100" x2="600" y2="100" stroke="#f0f0f0"/>
+              <line x1="0" y1="150" x2="600" y2="150" stroke="#f0f0f0"/>
+
+              <!-- K 线简化：60根 -->
+              <g>
+                <line x1="20" y1="80" x2="20" y2="130" stroke="#52c41a"/>
+                <rect x="15" y="90" width="10" height="20" fill="#52c41a"/>
+              </g>
+              <g>
+                <line x1="40" y1="78" x2="40" y2="125" stroke="#52c41a"/>
+                <rect x="35" y="88" width="10" height="20" fill="#52c41a"/>
+              </g>
+              <!-- ... 这里简化为示意，绘制上涨趋势 -->
+              <polyline points="20,90 40,88 60,85 80,82 100,80 120,82 140,85 160,82 180,80 200,82 220,78 240,75 260,72 280,70 300,72 320,68 340,65 360,62 380,65 400,60 420,62 440,58 460,55 480,52 500,50 520,52 540,48 560,42 580,40" stroke="#1890ff" fill="none" stroke-width="2"/>
+
+              <!-- 均线 MA20 -->
+              <polyline points="20,95 60,92 100,88 140,88 180,82 220,82 260,76 300,74 340,68 380,68 420,65 460,58 500,52 540,50 580,42" stroke="#fa8c16" fill="none" stroke-width="1.5"/>
+              <text x="540" y="50" font-size="10" fill="#fa8c16">MA20</text>
+
+              <!-- 当前点 -->
+              <circle cx="580" cy="40" r="4" fill="#f5222d"/>
+            </svg>
+            <div class="flex" style="justify-content:space-between; font-size:10px; color:#999; margin-top:4px;">
+              <span>04-15</span>
+              <span>05-01</span>
+              <span>05-15</span>
+              <span>06-01</span>
+              <span>06-15</span>
+              <span>07-01</span>
+              <span style="color:#f5222d;">07-08</span>
+            </div>
+          </div>
+
+          <!-- 历史财务数据 -->
+          <div class="card-title" style="margin-top:16px;">💼 历史财务数据（近5年）</div>
+          <table class="data-table">
+            <tr>
+              <th class="t-name">指标</th>
+              <th>2021A</th>
+              <th>2022A</th>
+              <th>2023A</th>
+              <th>2024A</th>
+              <th>2025A</th>
+              <th>2026Q1</th>
+            </tr>
+            <tr><td class="t-name">营业收入（亿元）</td><td>1,304</td><td>3,286</td><td>4,009</td><td>3,620</td><td>3,920</td><td>1,025</td></tr>
+            <tr><td class="t-name">YoY</td><td>159%</td><td>152%</td><td>22%</td><td>-9.7%</td><td>8.3%</td><td>15.2%</td></tr>
+            <tr><td class="t-name">归母净利润（亿元）</td><td>159</td><td>307</td><td>441</td><td>502</td><td>586</td><td>132</td></tr>
+            <tr><td class="t-name">YoY</td><td>185%</td><td>92%</td><td>43%</td><td>13.8%</td><td>16.7%</td><td>35.8%</td></tr>
+            <tr><td class="t-name">毛利率</td><td>26.5%</td><td>19.1%</td><td>22.9%</td><td>25.1%</td><td>27.2%</td><td>28.5%</td></tr>
+            <tr><td class="t-name">净利率</td><td>12.2%</td><td>9.4%</td><td>11.0%</td><td>13.9%</td><td>15.0%</td><td>12.9%</td></tr>
+            <tr><td class="t-name">ROE</td><td>22.0%</td><td>20.6%</td><td>22.8%</td><td>21.5%</td><td>22.8%</td><td>—</td></tr>
+            <tr><td class="t-name">EPS（元）</td><td>6.85</td><td>12.62</td><td>10.95</td><td>11.45</td><td>13.32</td><td>3.05</td></tr>
+          </table>
+        </div>
+
+        <!-- 右：检索相关项 -->
+        <div class="col-4">
+          <div class="card-title">📌 检索相关</div>
+
+          <div class="kv"><span class="k">股票代码</span><span class="v">300750.SZ</span></div>
+          <div class="kv"><span class="k">所属行业</span><span class="v"><span class="tag tag-green">新能源</span></span></div>
+          <div class="kv"><span class="k">细分行业</span><span class="v">动力电池</span></div>
+          <div class="kv"><span class="k">上市日期</span><span class="v">2018-06-11</span></div>
+          <div class="kv"><span class="k">总股本</span><span class="v">44.06 亿股</span></div>
+          <div class="kv"><span class="k">流通股本</span><span class="v">38.85 亿股</span></div>
+          <div class="kv"><span class="k">实控人</span><span class="v">曾毓群</span></div>
+          <div class="kv"><span class="k">主要股东</span><span class="v">宁波瑞庭（22.5%）</span></div>
+          <div class="kv"><span class="k">机构持仓</span><span class="v">65.8%</span></div>
+          <div class="kv"><span class="k">北向资金</span><span class="v">12.5%</span></div>
+
+          <div style="margin-top:16px;">
+            <div class="card-title" style="margin-bottom:8px;">🔗 关联检索</div>
+            <a class="tag tag-blue" style="margin: 2px;">动力电池装机量</a>
+            <a class="tag tag-blue" style="margin: 2px;">储能行业空间</a>
+            <a class="tag tag-orange" style="margin: 2px;">新能源车销量</a>
+            <a class="tag tag-green" style="margin: 2px;">锂电池产业链</a>
+            <a class="tag tag-purple" style="margin: 2px;">同业对比</a>
+            <a class="tag tag-red" style="margin: 2px;">股权激励</a>
+          </div>
+
+          <div class="card-title" style="margin-top:16px;">💬 AI 智能问答</div>
+          <div style="background:#f9f0ff; padding:10px; border-radius:4px; font-size:12px; margin-bottom:8px;">
+            💡 试试这些问题：<br>
+            · 宁德时代近 5 年净利润趋势？<br>
+            · 动力电池行业当前 PE 估值？<br>
+            · 与比亚迪电池业务对比？<br>
+            · 北向资金最近 30 日流向？
+          </div>
+          <div class="flex gap-8">
+            <input type="text" placeholder="问点什么..." style="flex:1; padding:6px 10px; border:1px solid #d9d9d9; border-radius:2px; font-size:12px;">
+            <button class="btn btn-primary btn-sm">🤖</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 资金流向 + 估值 -->
+      <div class="row mt-12">
+        <div class="col-6">
+          <div class="card-title">💵 资金流向（近 30 日，单位：亿元）</div>
+          <table>
+            <tr><th>资金类型</th><th>近1日</th><th>近5日</th><th>近20日</th></tr>
+            <tr><td>北向资金</td><td class="text-success">+8.62</td><td class="text-success">+15.86</td><td class="text-success">+62.5</td></tr>
+            <tr><td>主力资金</td><td class="text-success">+12.5</td><td class="text-success">+25.6</td><td class="text-success">+85.6</td></tr>
+            <tr><td>ETF 净申购</td><td class="text-success">+0.85</td><td class="text-success">+2.56</td><td class="text-success">+12.5</td></tr>
+            <tr><td>融资余额变化</td><td class="text-success">+1.25</td><td class="text-success">+2.85</td><td class="text-success">+8.65</td></tr>
+          </table>
+        </div>
+        <div class="col-6">
+          <div class="card-title">📊 估值对比（与同业）</div>
+          <table>
+            <tr><th>公司</th><th>PE(TTM)</th><th>PE(2026E)</th><th>PB</th><th>ROE</th></tr>
+            <tr style="background:#fafcff;"><td><b>宁德时代</b></td><td><b>22.5x</b></td><td><b>19.8x</b></td><td><b>5.2x</b></td><td><b>22.8%</b></td></tr>
+            <tr><td>比亚迪</td><td>25.8x</td><td>22.5x</td><td>4.8x</td><td>18.5%</td></tr>
+            <tr><td>亿纬锂能</td><td>28.5x</td><td>25.6x</td><td>3.5x</td><td>15.2%</td></tr>
+            <tr><td>国轩高科</td><td>42.5x</td><td>35.6x</td><td>2.8x</td><td>10.5%</td></tr>
+            <tr><td>行业均值</td><td>30.5x</td><td>26.8x</td><td>4.1x</td><td>16.8%</td></tr>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 自定义 SQL/API -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ 高级模式 <span class="text-muted text-sm">· 自定义查询/导出</span></span>
+        <div class="flex gap-8">
+          <button class="btn btn-sm">📋 我的查询</button>
+          <button class="btn btn-sm">⭐ 收藏查询</button>
+          <button class="btn btn-primary btn-sm">+ 新建查询</button>
+        </div>
+      </div>
+
+      <div style="background:#001529; color:#52c41a; padding:14px; border-radius:4px; font-family:'Consolas',monospace; font-size:12px; line-height:1.6;">
+<span style="color:#999;">-- 示例：取近 30 个交易日，宁德时代主力资金流向</span><br>
+<span style="color:#1890ff;">SELECT</span> date, main_net_inflow, north_net_inflow <br>
+<span style="color:#1890ff;">FROM</span> stock_fund_flow <br>
+<span style="color:#1890ff;">WHERE</span> symbol = <span style="color:#fa8c16;">'300750.SZ'</span> <br>
+&nbsp;&nbsp;<span style="color:#1890ff;">AND</span> date >= <span style="color:#fa8c16;">DATE_SUB(CURDATE(), INTERVAL 30 DAY)</span> <br>
+&nbsp;&nbsp;<span style="color:#1890ff;">AND</span> main_net_inflow &gt; 0<br>
+<span style="color:#1890ff;">ORDER BY</span> date <span style="color:#1890ff;">DESC</span>;
+      </div>
+
+      <div class="mt-12 flex gap-8">
+        <button class="btn btn-primary">▶ 运行查询</button>
+        <button class="btn">📥 导出 CSV</button>
+        <button class="btn">📥 导出 Excel</button>
+        <button class="btn">🔌 API 调用</button>
+        <button class="btn">📈 可视化</button>
+        <button class="btn">⭐ 保存为我的查询</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

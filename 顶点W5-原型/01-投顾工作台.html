@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 数智财富管理平台 - 原型图</title>
+<style>
+/* ===== 全局样式（Axure还原参考） ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+}
+a { color: #1890ff; text-decoration: none; }
+
+/* ===== 顶栏 ===== */
+.topbar {
+  height: 48px;
+  background: #001529;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: #fff; font-size: 13px; }
+.top-nav a:hover { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #1890ff; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* ===== 侧边栏 ===== */
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  background: #001529;
+  color: rgba(255,255,255,.65);
+  position: fixed;
+  top: 48px; bottom: 0; left: 0;
+  overflow-y: auto;
+}
+.sb-group { margin-bottom: 8px; }
+.sb-title {
+  padding: 12px 20px 6px;
+  font-size: 12px;
+  color: rgba(255,255,255,.45);
+}
+.sb-item {
+  display: flex; align-items: center;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+}
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active {
+  color: #fff;
+  background: #1890ff;
+  border-left-color: #1890ff;
+}
+.sb-item .icon { width: 18px; margin-right: 8px; }
+
+/* ===== 内容区 ===== */
+.content {
+  flex: 1;
+  margin-left: 220px;
+  padding: 16px;
+}
+.breadcrumb {
+  background: #fff;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #666;
+  border-radius: 4px;
+}
+.page-title {
+  background: #fff;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+/* ===== 卡片 ===== */
+.card {
+  background: #fff;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.card-title .actions { font-size: 12px; font-weight: normal; }
+
+/* ===== 栅格 ===== */
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+/* ===== 统计卡片 ===== */
+.stat-card {
+  background: #fff;
+  border-radius: 4px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+.stat-card .delta { font-size: 12px; }
+.stat-card .delta.up { color: #f5222d; }
+.stat-card .delta.down { color: #52c41a; }
+
+/* ===== 表格 ===== */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+/* ===== 按钮 ===== */
+.btn {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+}
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+/* ===== 标签 ===== */
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+
+/* ===== 进度条 ===== */
+.progress { background: #f0f0f0; height: 6px; border-radius: 3px; overflow: hidden; }
+.progress-bar { height: 100%; background: #1890ff; }
+.progress-bar.green { background: #52c41a; }
+.progress-bar.orange { background: #fa8c16; }
+.progress-bar.red { background: #f5222d; }
+
+/* ===== 流程图 ===== */
+.flow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.flow-step {
+  background: #e6f7ff;
+  border: 1px solid #91d5ff;
+  color: #1890ff;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.flow-arrow { color: #999; }
+
+/* ===== 移动端 ===== */
+.mobile-frame {
+  width: 320px;
+  height: 640px;
+  background: #fff;
+  border: 8px solid #333;
+  border-radius: 24px;
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+  padding: 0;
+}
+.mobile-statusbar {
+  height: 24px;
+  background: #f7f7f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 11px;
+}
+.mobile-content {
+  height: calc(100% - 24px - 44px);
+  overflow-y: auto;
+  background: #f5f5f5;
+  padding: 12px;
+}
+.mobile-tabbar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 44px;
+  background: #fff;
+  display: flex;
+  border-top: 1px solid #eee;
+}
+.mobile-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #999;
+}
+.mobile-tab.active { color: #1890ff; }
+
+/* ===== 其他 ===== */
+.empty { text-align: center; color: #999; padding: 20px; }
+.divider { height: 1px; background: #f0f0f0; margin: 12px 0; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-8 { gap: 8px; }
+.gap-16 { gap: 16px; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+
+/* ===== 侧栏 v2 融合版 2026-07-08 ===== */
+.layout-v2 { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+.content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+
+/* SIDEBAR_V2_MARKER_20260708 */
+.layout-v2 { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+.content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a data-nav="research">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<div class="layout-v2">
+  <!-- 侧边栏 -->
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item active" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <!-- 内容区 -->
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 端 / 投顾工作台</div>
+
+    <div class="page-title">
+      <div>
+        <h1>投顾工作台</h1>
+        <div class="desc">张投顾 · 今日待办 8 · 客户总数 326 · AUM 1.2亿</div>
+      </div>
+      <div>
+        <button class="btn">🔄 刷新数据</button>
+        <button class="btn btn-primary">+ 新建服务计划</button>
+      </div>
+    </div>
+
+    <!-- 数据统计 -->
+    <div class="row">
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">管户AUM（万元）</div>
+          <div class="value">12,346</div>
+          <div class="delta up">↑ 8.2% 较昨日</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">今日销售额</div>
+          <div class="value">¥326万</div>
+          <div class="delta up">↑ 12.5% 较昨日</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">待办任务</div>
+          <div class="value">8</div>
+          <div class="delta down">3 项高优</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">本月考核进度</div>
+          <div class="value">68%</div>
+          <div class="progress mt-8"><div class="progress-bar" style="width:68%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- 待办与提醒 -->
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">
+            📌 今日待办
+            <span class="actions"><a>查看全部</a></span>
+          </div>
+          <table>
+            <tr>
+              <td><span class="tag tag-red">高优</span></td>
+              <td>客户王女士 - 风险评估到期，需重新评测</td>
+              <td class="text-muted text-sm">10:00 前</td>
+              <td><a>处理</a></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-orange">中</span></td>
+              <td>公募投顾组合"稳健成长"触发调仓</td>
+              <td class="text-muted text-sm">14:00</td>
+              <td><a>查看</a></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-orange">中</span></td>
+              <td>跟进 5 位高净值客户的产品到期</td>
+              <td class="text-muted text-sm">今日</td>
+              <td><a>查看</a></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-blue">低</span></td>
+              <td>新分配 12 位客户，需做首次 KYC</td>
+              <td class="text-muted text-sm">本周</td>
+              <td><a>查看</a></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-blue">低</span></td>
+              <td>本月合规培训 - 销售合规专题</td>
+              <td class="text-muted text-sm">周五</td>
+              <td><a>查看</a></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 客户分布 -->
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">📊 客户分层与 AUM 分布</div>
+          <div class="row">
+            <div class="col-6">
+              <div class="text-muted text-sm mb-8">客户分层（按AUM）</div>
+              <table>
+                <tr>
+                  <td>高净值（≥800万）</td>
+                  <td>12 户</td>
+                  <td><div class="progress" style="width:120px"><div class="progress-bar orange" style="width:90%"></div></div></td>
+                </tr>
+                <tr>
+                  <td>价值（100-800万）</td>
+                  <td>58 户</td>
+                  <td><div class="progress" style="width:120px"><div class="progress-bar" style="width:70%"></div></div></td>
+                </tr>
+                <tr>
+                  <td>大众（10-100万）</td>
+                  <td>186 户</td>
+                  <td><div class="progress" style="width:120px"><div class="progress-bar green" style="width:50%"></div></div></td>
+                </tr>
+                <tr>
+                  <td>长尾（<10万）</td>
+                  <td>70 户</td>
+                  <td><div class="progress" style="width:120px"><div class="progress-bar green" style="width:20%"></div></div></td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-6">
+              <div class="text-muted text-sm mb-8">产品配置占比</div>
+              <div>📊 [饼图占位] 基金 35% / 理财 28% / 股票 20% / 保险 10% / 其他 7%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 客户预警与销售线索 -->
+    <div class="row">
+      <div class="col-8">
+        <div class="card">
+          <div class="card-title">
+            ⚠️ 客户异动预警
+            <span class="actions"><a>配置规则</a> | <a>查看全部</a></span>
+          </div>
+          <table>
+            <tr>
+              <th>客户</th>
+              <th>预警类型</th>
+              <th>触发条件</th>
+              <th>当前AUM</th>
+              <th>建议动作</th>
+              <th>操作</th>
+            </tr>
+            <tr>
+              <td>王**（VIP001）</td>
+              <td><span class="tag tag-red">大额赎回</span></td>
+              <td>单日赎回 50万</td>
+              <td>820万</td>
+              <td>立即电话沟通</td>
+              <td><a>跟进</a></td>
+            </tr>
+            <tr>
+              <td>李**（VIP012）</td>
+              <td><span class="tag tag-orange">风险等级不匹配</span></td>
+              <td>持仓 C4 产品，但风险评 C2</td>
+              <td>156万</td>
+              <td>重新风险评估</td>
+              <td><a>跟进</a></td>
+            </tr>
+            <tr>
+              <td>陈**（VIP008）</td>
+              <td><span class="tag tag-orange">产品到期</span></td>
+              <td>3款理财 7 天内到期</td>
+              <td>320万</td>
+              <td>推荐接续产品</td>
+              <td><a>查看</a></td>
+            </tr>
+            <tr>
+              <td>赵**（VIP033）</td>
+              <td><span class="tag tag-blue">长期未交易</span></td>
+              <td>90天无交易</td>
+              <td>85万</td>
+              <td>发送市场观点</td>
+              <td><a>跟进</a></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="card">
+          <div class="card-title">🎯 AI 智能推荐</div>
+          <div class="card" style="background:#fafafa; padding:10px; margin-bottom:8px;">
+            <div class="flex justify-between items-center">
+              <span class="tag tag-blue">基金投顾</span>
+              <span class="text-muted text-sm">适配 5 人</span>
+            </div>
+            <div class="mt-8" style="font-weight:500;">稳健成长组合（年化6.2%）</div>
+            <div class="text-muted text-sm">适合 C2-C3 客户，当前市场下建议关注</div>
+            <button class="btn btn-sm btn-primary mt-8">一键推荐</button>
+          </div>
+          <div class="card" style="background:#fafafa; padding:10px; margin-bottom:8px;">
+            <div class="flex justify-between items-center">
+              <span class="tag tag-orange">保险</span>
+              <span class="text-muted text-sm">适配 2 人</span>
+            </div>
+            <div class="mt-8" style="font-weight:500;">增额终身寿（高净值传承）</div>
+            <div class="text-muted text-sm">适配 800万+ 客户</div>
+            <button class="btn btn-sm btn-primary mt-8">查看名单</button>
+          </div>
+          <div class="card" style="background:#fafafa; padding:10px;">
+            <div class="flex justify-between items-center">
+              <span class="tag tag-green">理财</span>
+              <span class="text-muted text-sm">适配 12 人</span>
+            </div>
+            <div class="mt-8" style="font-weight:500;">季季鑫 90 天</div>
+            <div class="text-muted text-sm">年化 3.2%，R2 风险</div>
+            <button class="btn btn-sm btn-primary mt-8">一键推荐</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 销售业绩进度 -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-title">🏆 本月销售业绩 & 考核进度</div>
+          <div class="row">
+            <div class="col-3">
+              <div class="text-muted text-sm">中收完成</div>
+              <div style="font-size:20px; font-weight:600;">68.2万 / 100万</div>
+              <div class="progress mt-8"><div class="progress-bar" style="width:68%"></div></div>
+            </div>
+            <div class="col-3">
+              <div class="text-muted text-sm">AUM净增</div>
+              <div style="font-size:20px; font-weight:600;">+820万</div>
+              <div class="progress mt-8"><div class="progress-bar green" style="width:82%"></div></div>
+            </div>
+            <div class="col-3">
+              <div class="text-muted text-sm">新开户</div>
+              <div style="font-size:20px; font-weight:600;">12 / 15</div>
+              <div class="progress mt-8"><div class="progress-bar" style="width:80%"></div></div>
+            </div>
+            <div class="col-3">
+              <div class="text-muted text-sm">公募投顾签约</div>
+              <div style="font-size:20px; font-weight:600;">8 / 10</div>
+              <div class="progress mt-8"><div class="progress-bar orange" style="width:80%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

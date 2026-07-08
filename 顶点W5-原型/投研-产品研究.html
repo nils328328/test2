@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 产品研究</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+.tab-bar { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+.tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab:hover { color: #1890ff; }
+.tab.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; }
+.tab .count { font-size: 11px; color: #999; margin-left: 4px; }
+
+.filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px; background: #fafafa; border-radius: 4px; margin-bottom: 16px; }
+.filter-bar select, .filter-bar input { padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 2px; font-size: 13px; }
+
+/* 产品卡片 */
+.product-card { border: 1px solid #f0f0f0; border-radius: 4px; padding: 14px; cursor: pointer; transition: .2s; background: #fff; }
+.product-card:hover { border-color: #1890ff; box-shadow: 0 2px 8px rgba(24,144,255,.1); }
+.product-card.featured { border-color: #fa8c16; position: relative; }
+.product-card.featured::before { content: '⭐ 重点推荐'; position: absolute; top: -10px; left: 8px; background: #fa8c16; color: #fff; padding: 1px 8px; border-radius: 2px; font-size: 11px; }
+.product-card .p-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.product-card .p-code { font-size: 11px; color: #999; margin-bottom: 8px; }
+.product-card .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 8px 0; border-top: 1px dashed #f0f0f0; border-bottom: 1px dashed #f0f0f0; }
+.product-card .metric { text-align: center; }
+.product-card .metric .l { font-size: 11px; color: #999; }
+.product-card .metric .v { font-size: 14px; font-weight: 500; margin-top: 2px; }
+.product-card .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #999; }
+
+/* 评分星星 */
+.stars { color: #fa8c16; }
+.stars-empty { color: #e8e8e8; }
+
+/* 排行榜样式 */
+.rank-num { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; font-size: 11px; font-weight: 500; }
+.rank-1 { background: #f5222d; color: #fff; }
+.rank-2 { background: #fa8c16; color: #fff; }
+.rank-3 { background: #faad14; color: #fff; }
+.rank-other { background: #fafafa; color: #999; }
+
+/* 详情面板 */
+.detail-panel { background: #fafcff; border: 1px solid #1890ff; border-radius: 4px; padding: 16px; }
+.kv { display: flex; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 13px; }
+.kv .k { width: 100px; color: #999; }
+.kv .v { flex: 1; color: #333; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-success { color: #52c41a; }
+.text-danger { color: #f5222d; }
+.mt-12 { margin-top: 12px; }
+
+.line-chart { height: 200px; background: linear-gradient(to top, #fafcff, #fff); border: 1px solid #f0f0f0; border-radius: 4px; padding: 16px; }
+.line-chart svg { width: 100%; height: 100%; }
+
+.donut { width: 120px; height: 120px; border-radius: 50%; position: relative; flex-shrink: 0; }
+.donut::after { content: ''; position: absolute; inset: 25px; background: #fff; border-radius: 50%; }
+.donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 1; }
+.donut-center .num { font-size: 16px; font-weight: 600; }
+.donut-center .lbl { font-size: 10px; color: #999; }
+
+/* .content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+
+
+    <div class="page-title">
+      <div>
+        <h1>💼 产品研究中心 <span class="text-sm text-muted">· 5,632 款产品 · 公募/私募/信托/理财/保险/ETF</span></h1>
+        <div class="desc">W5 集成顶点上海复融投研数据库，对全市场基金/资管产品进行多维度评分与适配</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">📊 产品对比</button>
+        <button class="btn">📥 批量导出</button>
+        <button class="btn btn-primary">+ 自定义产品池</button>
+      </div>
+    </div>
+
+    <!-- Tab -->
+    <div class="card">
+      <div class="tab-bar">
+        <div class="tab active">公募基金 <span class="count">3,256</span></div>
+        <div class="tab">私募基金 <span class="count">1,128</span></div>
+        <div class="tab">银行理财 <span class="count">486</span></div>
+        <div class="tab">信托产品 <span class="count">218</span></div>
+        <div class="tab">保险产品 <span class="count">342</span></div>
+        <div class="tab">ETF/指数 <span class="count">202</span></div>
+        <div class="tab">⭐ 我的产品池</div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="filter-bar">
+        <select><option>全部类型</option><option>股票型</option><option>混合型</option><option>债券型</option><option>货币型</option><option>指数型</option></select>
+        <select><option>全部风险</option><option>R1 低</option><option>R2 中低</option><option>R3 中</option><option>R4 中高</option><option>R5 高</option></select>
+        <select><option>全部规模</option><option>≥100亿</option><option>10-100亿</option><option>1-10亿</option></select>
+        <select><option>全部评级</option><option>5星</option><option>4星及以上</option><option>3星及以上</option></select>
+        <select><option>近1年收益</option><option>前10%</option><option>前25%</option></select>
+        <input type="text" placeholder="搜索基金名称/代码/经理" style="width:200px;">
+        <button class="btn btn-primary btn-sm">查询</button>
+        <button class="btn btn-sm">重置</button>
+      </div>
+
+      <!-- 推荐产品（4个 card） -->
+      <div class="card-title">⭐ AI 重点推荐（基于当前策略 + 客户画像）</div>
+      <div class="row">
+        <div class="col-3">
+          <div class="product-card featured">
+            <div class="p-name">易方达蓝筹精选混合</div>
+            <div class="p-code">005827 · 混合型 · R3</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">近1年</div><div class="v text-danger">+18.5%</div></div>
+              <div class="metric"><div class="l">夏普</div><div class="v">1.92</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-8.5%</div></div>
+            </div>
+            <div class="footer">
+              <span class="stars">★★★★★</span>
+              <span>张坤 · ¥286 亿</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="product-card featured">
+            <div class="p-name">华夏新能源车 ETF</div>
+            <div class="p-code">515030 · 指数 · R4</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">近1年</div><div class="v text-danger">+25.8%</div></div>
+              <div class="metric"><div class="l">跟踪误差</div><div class="v">0.12%</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-15.6%</div></div>
+            </div>
+            <div class="footer">
+              <span class="stars">★★★★★</span>
+              <span>¥158 亿</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="product-card">
+            <div class="p-name">招商产业债 A</div>
+            <div class="p-code">217022 · 债券 · R2</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">近1年</div><div class="v text-danger">+5.2%</div></div>
+              <div class="metric"><div class="l">夏普</div><div class="v">2.85</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-0.8%</div></div>
+            </div>
+            <div class="footer">
+              <span class="stars">★★★★★</span>
+              <span>¥186 亿</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="product-card">
+            <div class="p-name">汇添富中证医药 ETF</div>
+            <div class="p-code">159929 · 指数 · R4</div>
+            <div class="metrics">
+              <div class="metric"><div class="l">近1年</div><div class="v text-danger">+8.5%</div></div>
+              <div class="metric"><div class="l">跟踪误差</div><div class="v">0.15%</div></div>
+              <div class="metric"><div class="l">回撤</div><div class="v text-danger">-12.5%</div></div>
+            </div>
+            <div class="footer">
+              <span class="stars">★★★★</span>
+              <span>¥98 亿</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 产品列表 -->
+      <div class="card-title">📋 产品列表（按近1年收益排行）</div>
+      <table>
+        <tr>
+          <th width="40">排名</th>
+          <th>产品名称</th>
+          <th>代码</th>
+          <th>类型</th>
+          <th>风险</th>
+          <th>近1月</th>
+          <th>近1年</th>
+          <th>近3年</th>
+          <th>夏普</th>
+          <th>回撤</th>
+          <th>规模</th>
+          <th>评级</th>
+          <th>操作</th>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-1">1</span></td>
+          <td><a style="font-weight:500;">华夏国证半导体芯片 ETF</a></td>
+          <td class="text-sm text-muted">159995</td>
+          <td><span class="tag tag-red">指数</span></td>
+          <td><span class="tag tag-orange">R4</span></td>
+          <td class="text-danger">+8.5%</td>
+          <td class="text-danger"><b>+42.5%</b></td>
+          <td class="text-danger">+86.2%</td>
+          <td>1.65</td>
+          <td class="text-danger">-18.5%</td>
+          <td>¥228亿</td>
+          <td class="stars">★★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-2">2</span></td>
+          <td><a style="font-weight:500;">易方达蓝筹精选混合</a></td>
+          <td class="text-sm text-muted">005827</td>
+          <td><span class="tag tag-blue">混合</span></td>
+          <td><span class="tag tag-orange">R3</span></td>
+          <td class="text-danger">+3.2%</td>
+          <td class="text-danger"><b>+18.5%</b></td>
+          <td class="text-danger">+45.6%</td>
+          <td>1.92</td>
+          <td class="text-danger">-8.5%</td>
+          <td>¥286亿</td>
+          <td class="stars">★★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-3">3</span></td>
+          <td><a style="font-weight:500;">富国天惠成长混合 A</a></td>
+          <td class="text-sm text-muted">161005</td>
+          <td><span class="tag tag-blue">混合</span></td>
+          <td><span class="tag tag-orange">R3</span></td>
+          <td class="text-danger">+2.8%</td>
+          <td class="text-danger"><b>+15.2%</b></td>
+          <td class="text-danger">+38.5%</td>
+          <td>1.85</td>
+          <td class="text-danger">-9.2%</td>
+          <td>¥358亿</td>
+          <td class="stars">★★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-other">4</span></td>
+          <td>兴全合润混合</td>
+          <td class="text-sm text-muted">163406</td>
+          <td><span class="tag tag-blue">混合</span></td>
+          <td><span class="tag tag-orange">R3</span></td>
+          <td class="text-danger">+2.5%</td>
+          <td class="text-danger">+12.8%</td>
+          <td class="text-danger">+32.5%</td>
+          <td>1.78</td>
+          <td class="text-danger">-7.5%</td>
+          <td>¥186亿</td>
+          <td class="stars">★★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-other">5</span></td>
+          <td>广发纳指 100 ETF</td>
+          <td class="text-sm text-muted">159941</td>
+          <td><span class="tag tag-purple">QDII</span></td>
+          <td><span class="tag tag-red">R5</span></td>
+          <td class="text-danger">+5.2%</td>
+          <td class="text-danger">+32.5%</td>
+          <td class="text-danger">+85.6%</td>
+          <td>1.45</td>
+          <td class="text-danger">-15.2%</td>
+          <td>¥125亿</td>
+          <td class="stars">★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-other">6</span></td>
+          <td>招商产业债 A</td>
+          <td class="text-sm text-muted">217022</td>
+          <td><span class="tag tag-green">债券</span></td>
+          <td><span class="tag tag-blue">R2</span></td>
+          <td class="text-danger">+0.5%</td>
+          <td class="text-danger">+5.2%</td>
+          <td class="text-danger">+15.6%</td>
+          <td>2.85</td>
+          <td class="text-danger">-0.8%</td>
+          <td>¥186亿</td>
+          <td class="stars">★★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-other">7</span></td>
+          <td>中欧医疗健康混合 A</td>
+          <td class="text-sm text-muted">003095</td>
+          <td><span class="tag tag-blue">混合</span></td>
+          <td><span class="tag tag-orange">R3</span></td>
+          <td class="text-danger">+1.8%</td>
+          <td class="text-danger">+8.5%</td>
+          <td class="text-success">-5.2%</td>
+          <td>0.85</td>
+          <td class="text-danger">-28.5%</td>
+          <td>¥285亿</td>
+          <td class="stars">★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+        <tr>
+          <td><span class="rank-num rank-other">8</span></td>
+          <td>华泰柏瑞沪深 300 ETF</td>
+          <td class="text-sm text-muted">510300</td>
+          <td><span class="tag tag-red">指数</span></td>
+          <td><span class="tag tag-orange">R4</span></td>
+          <td class="text-danger">+1.2%</td>
+          <td class="text-danger">+6.5%</td>
+          <td class="text-danger">+12.5%</td>
+          <td>1.25</td>
+          <td class="text-danger">-12.5%</td>
+          <td>¥1586亿</td>
+          <td class="stars">★★★★</td>
+          <td><a>详情</a> | <a>对比</a> | <a>推荐</a></td>
+        </tr>
+      </table>
+
+      <div class="flex" style="justify-content:center; margin-top:12px; gap:6px; font-size:12px;">
+        <a>‹</a><a style="color:#1890ff; font-weight:500;">1</a><a>2</a><a>3</a><a>...</a><a>203</a><a>›</a>
+        <span class="text-muted" style="margin-left:8px">共 3,256 条</span>
+      </div>
+    </div>
+
+    <!-- 产品详情面板（选中产品） -->
+    <div class="card detail-panel">
+      <div class="card-title">
+        <span>📑 产品详情 <span class="text-muted text-sm">· 易方达蓝筹精选混合（005827）</span></span>
+        <div class="flex gap-8">
+          <a class="text-sm">📋 加入对比</a>
+          <a class="text-sm">⭐ 加入产品池</a>
+          <button class="btn btn-sm btn-primary">推荐给客户</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-4">
+          <div class="kv"><span class="k">产品名称</span><span class="v">易方达蓝筹精选混合</span></div>
+          <div class="kv"><span class="k">基金代码</span><span class="v">005827</span></div>
+          <div class="kv"><span class="k">基金类型</span><span class="v">偏股混合型</span></div>
+          <div class="kv"><span class="k">风险等级</span><span class="v"><span class="tag tag-orange">R3 中</span>（自动适配 C2-C3）</span></div>
+          <div class="kv"><span class="k">基金经理</span><span class="v">张坤（从业 16 年）</span></div>
+          <div class="kv"><span class="k">基金公司</span><span class="v">易方达基金</span></div>
+          <div class="kv"><span class="k">成立日期</span><span class="v">2018-09-05（7.8 年）</span></div>
+          <div class="kv"><span class="k">资产规模</span><span class="v">¥ 286.5 亿</span></div>
+          <div class="kv"><span class="k">管理费率</span><span class="v">1.5% / 年</span></div>
+          <div class="kv"><span class="k">申购起点</span><span class="v">¥ 100 起</span></div>
+        </div>
+
+        <div class="col-8">
+          <div class="row" style="margin-bottom:0;">
+            <div class="col-3">
+              <div class="stat-card" style="padding:10px;"><div class="label">近1年</div><div class="value text-danger" style="font-size:18px;">+18.5%</div></div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card" style="padding:10px;"><div class="label">近3年</div><div class="value text-danger" style="font-size:18px;">+45.6%</div></div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card" style="padding:10px;"><div class="label">年化</div><div class="value text-danger" style="font-size:18px;">+12.5%</div></div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card" style="padding:10px;"><div class="label">最大回撤</div><div class="value text-danger" style="font-size:18px;">-28.5%</div></div>
+            </div>
+          </div>
+
+          <div class="line-chart mt-12">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <div class="text-sm text-muted">近 3 年净值表现</div>
+              <div class="text-sm" style="color:#fa8c16;">
+                <span class="stars">★★★★★</span> <span class="text-muted">顶点评分 92 / 100</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 600 130" preserveAspectRatio="none">
+              <line x1="0" y1="65" x2="600" y2="65" stroke="#f0f0f0"/>
+              <polyline points="0,100 50,90 100,82 150,75 200,82 250,68 300,55 350,60 400,45 450,40 500,32 550,25 600,15" stroke="#1890ff" fill="none" stroke-width="2"/>
+              <polygon points="0,100 50,90 100,82 150,75 200,82 250,68 300,55 350,60 400,45 450,40 500,32 550,25 600,15 600,130 0,130" fill="url(#g2)" opacity="0.15"/>
+              <defs>
+                <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#1890ff" stop-opacity="0.3"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 持仓分布 -->
+      <div class="row mt-12">
+        <div class="col-6">
+          <div class="card-title">📊 前十大重仓</div>
+          <table>
+            <tr><th>股票名称</th><th>持仓占比</th><th>行业</th><th>近1月</th></tr>
+            <tr><td>腾讯控股</td><td class="text-danger">9.85%</td><td><span class="tag tag-blue">互联网</span></td><td class="text-danger">+5.2%</td></tr>
+            <tr><td>贵州茅台</td><td class="text-danger">8.62%</td><td><span class="tag tag-orange">消费</span></td><td class="text-danger">+2.8%</td></tr>
+            <tr><td>五粮液</td><td class="text-danger">7.56%</td><td><span class="tag tag-orange">消费</span></td><td class="text-danger">+1.5%</td></tr>
+            <tr><td>招商银行</td><td class="text-danger">6.85%</td><td><span class="tag tag-purple">金融</span></td><td class="text-danger">+3.2%</td></tr>
+            <tr><td>中国平安</td><td class="text-danger">5.62%</td><td><span class="tag tag-purple">金融</span></td><td class="text-danger">+1.8%</td></tr>
+            <tr><td>美团-W</td><td class="text-danger">5.12%</td><td><span class="tag tag-blue">互联网</span></td><td class="text-danger">+8.5%</td></tr>
+            <tr><td>宁德时代</td><td class="text-danger">4.85%</td><td><span class="tag tag-green">新能源</span></td><td class="text-danger">+6.5%</td></tr>
+          </table>
+        </div>
+        <div class="col-6">
+          <div class="card-title">🥧 行业分布</div>
+          <div class="flex gap-12" style="align-items:center;">
+            <div class="donut" style="background: conic-gradient(#1890ff 0% 38%, #fa8c16 38% 62%, #52c41a 62% 78%, #722ed1 78% 100%);"></div>
+            <div style="flex:1; font-size:13px;">
+              <div class="flex" style="justify-content:space-between; padding:6px 0;"><span><span style="display:inline-block;width:10px;height:10px;background:#1890ff;margin-right:6px;"></span>互联网</span><b>38%</b></div>
+              <div class="flex" style="justify-content:space-between; padding:6px 0;"><span><span style="display:inline-block;width:10px;height:10px;background:#fa8c16;margin-right:6px;"></span>消费</span><b>24%</b></div>
+              <div class="flex" style="justify-content:space-between; padding:6px 0;"><span><span style="display:inline-block;width:10px;height:10px;background:#52c41a;margin-right:6px;"></span>金融</span><b>16%</b></div>
+              <div class="flex" style="justify-content:space-between; padding:6px 0;"><span><span style="display:inline-block;width:10px;height:10px;background:#722ed1;margin-right:6px;"></span>新能源</span><b>12%</b></div>
+              <div class="flex" style="justify-content:space-between; padding:6px 0;"><span><span style="display:inline-block;width:10px;height:10px;background:#f5222d;margin-right:6px;"></span>医药</span><b>10%</b></div>
+            </div>
+          </div>
+
+          <div style="background:#f0f9ff; border-left:3px solid #1890ff; padding:10px 14px; border-radius:2px; margin-top:12px; font-size:12px;">
+            💡 <b>AI 评价</b>：张坤「价值投资」风格鲜明，仓位集中互联网+消费蓝筹，与「积极进取」策略高度匹配，<b>推荐给 C3-C4 客户</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

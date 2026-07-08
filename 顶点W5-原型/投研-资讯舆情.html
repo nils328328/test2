@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 资讯舆情</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-8 { flex: 0 0 calc(66.66% - 6px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+.tab-bar { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+.tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; position: relative; }
+.tab:hover { color: #1890ff; }
+.tab.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; }
+.tab .badge { position:absolute; top:6px; right:6px; background:#f5222d; color:#fff; font-size:10px; padding:0 5px; border-radius:8px; }
+
+/* 三栏布局 */
+.feed-layout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+.feed-item { padding: 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.feed-item:hover { background: #fafcff; }
+.feed-item:last-child { border-bottom: none; }
+.feed-item .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #999; margin-bottom: 6px; }
+.feed-item .title { font-size: 13px; font-weight: 500; margin-bottom: 6px; line-height: 1.4; }
+.feed-item .summary { font-size: 12px; color: #666; line-height: 1.5; margin-bottom: 6px; }
+.feed-item .footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+
+/* 情绪标签 */
+.sentiment { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 2px; font-size: 11px; font-weight: 500; }
+.sentiment-positive { background: #f6ffed; color: #52c41a; }
+.sentiment-negative { background: #fff1f0; color: #f5222d; }
+.sentiment-neutral { background: #fafafa; color: #666; }
+
+/* 急讯卡片样式 */
+.flash-card { background: #fff8e6; border-left: 4px solid #fa8c16; padding: 12px; border-radius: 4px; margin-bottom: 8px; display: flex; gap: 8px; }
+.flash-card.critical { background: #fff1f0; border-color: #f5222d; }
+.flash-card.positive { background: #f6ffed; border-color: #52c41a; }
+.flash-card .time { font-size: 11px; color: #fa8c16; font-weight: 500; flex-shrink: 0; }
+.flash-card .body { flex: 1; font-size: 12px; }
+.flash-card .body strong { font-size: 13px; }
+.flash-card .body p { margin: 4px 0; }
+.flash-card .body .actions { margin-top: 4px; }
+.flash-card .body .actions a { font-size: 11px; margin-right: 8px; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-danger { color: #f5222d; }
+.text-success { color: #52c41a; }
+
+/* 词云图 */
+.word-cloud { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; }
+.wc-tag { display: inline-block; padding: 2px 8px; border-radius: 12px; cursor: pointer; }
+.wc-tag:hover { background: #e6f7ff; color: #1890ff; }
+
+.heatmap-cell { display: inline-block; padding: 8px; border-radius: 2px; text-align: center; font-size: 11px; min-width: 60px; }
+
+/* 列表侧边栏 */
+.filter-side .filter-group { padding: 12px; border-bottom: 1px solid #f0f0f0; }
+.filter-side .filter-group .lbl { font-size: 12px; color: #999; margin-bottom: 8px; }
+.filter-side .filter-item { padding: 6px 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13px; }
+.filter-side .filter-item:hover { color: #1890ff; }
+.filter-side .filter-item input { width: 14px; height: 14px; vertical-align: middle; }
+.filter-side .filter-item .count { color: #999; font-size: 11px; }
+
+.kv { display: flex; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 12px; }
+.kv .k { width: 80px; color: #999; }
+.kv .v { flex: 1; color: #333; }
+
+/* 资讯时间线 */
+.timeline { position: relative; }
+.timeline-item { position: relative; padding-left: 24px; padding-bottom: 16px; border-left: 2px solid #f0f0f0; margin-left: 12px; }
+.timeline-item .dot { position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; background: #1890ff; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px #1890ff; }
+.timeline-item.critical .dot { background: #f5222d; box-shadow: 0 0 0 2px #f5222d; }
+.timeline-item.positive .dot { background: #52c41a; box-shadow: 0 0 0 2px #52c41a; }
+.timeline-item .time { font-size: 11px; color: #999; margin-bottom: 4px; }
+.timeline-item .title { font-weight: 500; font-size: 13px; }
+.timeline-item .body { font-size: 12px; color: #666; margin-top: 4px; }
+
+/* SIDEBAR_V2_MARKER_20260708 */
+
+.sidebar-v2 { width: 220px; background: #fff; border-right: 1px solid #f0f0f0; position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sb2-head { padding: 14px 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb2-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+.sb2-head .name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.sb2-head .sub { font-size: 10px; color: rgba(255,255,255,.6); line-height: 1.2; }
+.sb2-search { padding: 10px 12px; }
+.sb2-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; box-sizing: border-box; }
+.sb2-search input:focus { border-color: #1890ff; background: #fff; }
+.sb2-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+.sb2-menu { padding: 4px 8px; flex: 1; }
+.sb2-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; text-decoration: none; }
+.sb2-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb2-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb2-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb2-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 13px; flex-shrink: 0; }
+.sb2-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb2-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb2-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb2-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb2-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb2-item .ico.gray { background: #fafafa; color: #666; }
+.sb2-item .lbl { flex: 1; }
+.sb2-item .badge { background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; min-width: 16px; text-align: center; }
+.sb2-item .badge-new { background: #1890ff; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 9px; line-height: 14px; font-weight: 500; }
+.sb2-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.sb2-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.sb2-foot .info { flex: 1; min-width: 0; }
+.sb2-foot .info .name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.sb2-foot .info .role { font-size: 10px; color: #999; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb2-foot .icon { color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; }
+.sb2-foot .icon:hover { color: #1890ff; }
+
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 投 / 资讯舆情</div>
+
+    <div class="page-title">
+      <div>
+        <h1>📰 资讯舆情中心 <span class="text-sm text-muted">· 实时监控 · 7×24</span></h1>
+        <div class="desc">聚合 500+ 主流财经媒体，AI 提取关键事件、判断情绪、关联持仓影响</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">⚙️ 关注设置</button>
+        <button class="btn">📋 舆情日报</button>
+        <button class="btn btn-primary">📨 推送规则</button>
+      </div>
+    </div>
+
+    <!-- 关键指标 -->
+    <div class="row">
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">今日资讯</div>
+          <div class="value">8,562</div>
+          <div class="text-sm text-muted">↑ 较昨日 +12%</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">重要事件</div>
+          <div class="value text-danger">28</div>
+          <div class="text-sm text-muted">需处理 8 条</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">情绪指数</div>
+          <div class="value text-success">62.5</div>
+          <div class="text-sm">偏乐观 / +5.2</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">关联标的</div>
+          <div class="value">386</div>
+          <div class="text-sm text-muted">覆盖 92% 自选</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab + 三栏布局 -->
+    <div class="card">
+      <div class="tab-bar">
+        <div class="tab active">🔥 实时资讯 <span class="badge">8</span></div>
+        <div class="tab">⚡ 重要事件</div>
+        <div class="tab">📊 行业舆情</div>
+        <div class="tab">🏷️ 关键词监控</div>
+        <div class="tab">📜 监管动态</div>
+        <div class="tab">🌐 社交媒体</div>
+        <div class="tab">⭐ 我的关注</div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <input type="text" placeholder="搜索资讯、个股、行业..." style="flex:1; padding:7px 12px; border:1px solid #d9d9d9; border-radius:2px;">
+        <select style="padding:7px 12px; border:1px solid #d9d9d9; border-radius:2px;"><option>全部来源</option><option>财经媒体</option><option>交易所公告</option><option>监管文件</option><option>研报资讯</option><option>社交媒体</option></select>
+        <select style="padding:7px 12px; border:1px solid #d9d9d9; border-radius:2px;"><option>全部情绪</option><option>积极</option><option>中性</option><option>消极</option></select>
+        <select style="padding:7px 12px; border:1px solid #d9d9d9; border-radius:2px;"><option>全部板块</option><option>科技</option><option>消费</option><option>金融</option><option>医药</option></select>
+        <button class="btn btn-primary">查询</button>
+      </div>
+
+      <div class="feed-layout">
+        <!-- 左：实时快讯 -->
+        <div>
+          <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div style="font-size:14px; font-weight:500;">🔥 实时快讯 <span class="text-muted text-sm">· 刚刚更新</span></div>
+            <span class="tag tag-blue" style="display:inline-block;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#f5222d; animation: blink 1.5s infinite;"></span> LIVE</span>
+          </div>
+
+          <div class="flash-card critical">
+            <div class="time">14:32</div>
+            <div class="body">
+              <strong>🔥 重要</strong>：<b style="color:#f5222d">美联储 7 月议息会议纪要</b>释放鸽派信号，9 月降息概率升至 78%
+              <div class="actions">
+                <a>📊 影响分析</a>
+                <a>⭐ 关联持仓</a>
+                <a>📤 分享</a>
+              </div>
+              <div style="margin-top:6px;">
+                <span class="sentiment sentiment-negative">影响偏空黄金/美元</span>
+                <span style="margin-left:6px;" class="text-sm text-muted">关联：沪深 300 · 黄金 ETF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-card positive">
+            <div class="time">14:18</div>
+            <div class="body">
+              <strong>💎 利好</strong>：<b style="color:#52c41a">宁德时代</b> Q2 归母净利润 132.5 亿元，同比 <b>+35.8%</b>，超市场预期
+              <div class="actions">
+                <a>📊 影响分析</a>
+                <a>⭐ 关联持仓</a>
+                <a>📤 分享</a>
+              </div>
+              <div style="margin-top:6px;">
+                <span class="sentiment sentiment-positive">利好新能源板块</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-card">
+            <div class="time">13:55</div>
+            <div class="body">
+              <strong>📌 关注</strong>：<b>国家统计局</b>公布 6 月 CPI 同比 +0.5%，PPI 同比 -1.8%，符合预期
+              <div style="margin-top:6px;">
+                <span class="sentiment sentiment-neutral">中性</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-card positive">
+            <div class="time">13:32</div>
+            <div class="body">
+              <strong>📈 涨停</strong>：<b style="color:#f5222d">寒武纪</b>触及涨停，报 ¥ 542.80，<b>+19.99%</b>
+              <div style="margin-top:6px;">
+                <span class="sentiment sentiment-positive">AI 芯片板块联动</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-card critical">
+            <div class="time">13:18</div>
+            <div class="body">
+              <strong>⚠️ 监管</strong>：<b>证监会</b>对 3 家券商投顾业务出具警示函，涉及<i>违规承诺收益</i>
+              <div class="actions">
+                <a>📋 全文</a>
+                <a>⚠️ 合规预警</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-card">
+            <div class="time">12:55</div>
+            <div class="body">
+              <strong>📊 数据</strong>：北向资金今日净流入 ¥ 86.5 亿，主力净流入电子/食品饮料板块
+            </div>
+          </div>
+
+          <div class="flash-card">
+            <div class="time">12:32</div>
+            <div class="body">
+              <strong>📰 行业</strong>：乘联会数据显示 6 月新能源车销量同比 <b>+38.5%</b>，渗透率突破 56%
+              <div style="margin-top:6px;">
+                <span class="sentiment sentiment-positive">利好新能源车产业链</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中：重要事件 / 关联持仓 -->
+        <div>
+          <div style="font-size:14px; font-weight:500; margin-bottom:12px;">⚡ 重要事件 · 影响持仓（8 条待处理）</div>
+
+          <div class="feed-item" style="background:#fff8e6;">
+            <div class="meta">
+              <span><span class="sentiment sentiment-negative">高影响</span> · 国常会</span>
+              <span>刚刚</span>
+            </div>
+            <div class="title" style="color:#f5222d">📌 国务院：研究促进服务消费具体措施</div>
+            <div class="summary">国务院常务会议确定支持服务消费高质量发展政策，预计带动文旅、餐饮、体育等服务消费板块...</div>
+            <div class="footer">
+              <span>📊 关联持仓影响估算 <b style="color:#52c41a">+1.85%</b></span>
+              <span class="text-muted">影响 12 客户 · 32 标的</span>
+            </div>
+          </div>
+
+          <div class="feed-item">
+            <div class="meta">
+              <span><span class="sentiment sentiment-negative">高影响</span> · 美联储</span>
+              <span>14:32</span>
+            </div>
+            <div class="title">🇺🇸 美联储 7 月议息会议纪要</div>
+            <div class="summary">纪要显示多数委员支持 9 月开始降息，预计 25 个基点，但表态偏鹰...</div>
+            <div class="footer">
+              <span>📊 影响 <b style="color:#52c41a">+0.65%</b></span>
+              <span class="text-muted">影响 28 客户 · 全球配置</span>
+            </div>
+          </div>
+
+          <div class="feed-item">
+            <div class="meta">
+              <span><span class="sentiment sentiment-positive">利好</span> · 财报</span>
+              <span>14:18</span>
+            </div>
+            <div class="title">📈 宁德时代半年报预告 Q2 净利超预期</div>
+            <div class="summary">归母净利润 132.5 亿元，同比 +35.8%，动力电池毛利率回升至 28.5%...</div>
+            <div class="footer">
+              <span>📊 新能源板块整体 <b style="color:#f5222d">+2.32%</b></span>
+              <span class="text-muted">影响 18 客户</span>
+            </div>
+          </div>
+
+          <div class="feed-item">
+            <div class="meta">
+              <span><span class="sentiment sentiment-neutral">中等</span> · 宏观</span>
+              <span>11:30</span>
+            </div>
+            <div class="title">📊 央行公开市场净投放 1860 亿</div>
+            <div class="summary">7 天期逆回购 1820 亿，流动性合理充裕...</div>
+            <div class="footer">
+              <span>📊 影响 <b style="color:#1890ff">+0.15%</b></span>
+              <span class="text-muted">影响 0 客户</span>
+            </div>
+          </div>
+
+          <div class="feed-item">
+            <div class="meta">
+              <span><span class="sentiment sentiment-negative">利空</span> · 监管</span>
+              <span>10:15</span>
+            </div>
+            <div class="title">🛡️ 证监会严查投顾违规承诺收益</div>
+            <div class="summary">对 3 家券商投顾业务出具警示函，强调合规底线...</div>
+            <div class="footer">
+              <span>📋 合规提醒</span>
+              <span class="text-muted">需检查所有客户话术</span>
+            </div>
+          </div>
+
+          <div class="feed-item">
+            <div class="meta">
+              <span><span class="sentiment sentiment-positive">利好</span> · 行业</span>
+              <span>9:45</span>
+            </div>
+            <div class="title">🚗 乘联会：6 月新能源车销量 +38.5%</div>
+            <div class="summary">渗透率突破 56%，全年销量有望突破 1300 万辆...</div>
+            <div class="footer">
+              <span>📊 新能源车板块 <b style="color:#f5222d">+1.85%</b></span>
+              <span class="text-muted">影响 22 客户</span>
+            </div>
+          </div>
+
+          <div style="text-align:center; padding:8px; color:#999; font-size:12px;">
+            查看更多 28 条事件 ›
+          </div>
+        </div>
+
+        <!-- 右：热词/情绪/社交 -->
+        <div>
+          <!-- 舆情热度榜 -->
+          <div style="font-size:14px; font-weight:500; margin-bottom:12px;">🔥 今日热词榜</div>
+          <table>
+            <tr><th>排名</th><th>关键词</th><th>热度</th><th>情绪</th></tr>
+            <tr><td>1</td><td><a>美联储降息</a></td><td class="text-danger">98.5</td><td><span class="sentiment sentiment-negative">偏空</span></td></tr>
+            <tr><td>2</td><td><a>宁德时代</a></td><td class="text-danger">95.2</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>3</td><td><a>AI 算力</a></td><td class="text-danger">92.8</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>4</td><td><a>服务消费</a></td><td class="text-danger">88.5</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>5</td><td><a>半导体</a></td><td class="text-danger">85.6</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>6</td><td><a>寒武纪</a></td><td class="text-danger">82.3</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>7</td><td><a>新能源车</a></td><td class="text-danger">78.5</td><td><span class="sentiment sentiment-positive">利好</span></td></tr>
+            <tr><td>8</td><td><a>地产链</a></td><td class="text-danger">72.5</td><td><span class="sentiment sentiment-neutral">中性</span></td></tr>
+            <tr><td>9</td><td><a>医药集采</a></td><td class="text-danger">68.5</td><td><span class="sentiment sentiment-negative">利空</span></td></tr>
+            <tr><td>10</td><td><a>黄金</a></td><td class="text-danger">65.2</td><td><span class="sentiment sentiment-negative">利空</span></td></tr>
+          </table>
+
+          <!-- 情绪指数趋势 -->
+          <div style="font-size:14px; font-weight:500; margin:20px 0 12px;">📈 情绪指数走势（近 30 日）</div>
+          <div style="height:120px; padding:8px; background:#fafcff; border-radius:4px;">
+            <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+              <line x1="0" y1="50" x2="300" y2="50" stroke="#f0f0f0"/>
+              <polyline points="0,52 30,55 60,50 90,48 120,52 150,60 180,42 210,38 240,42 270,35 300,38" stroke="#52c41a" fill="none" stroke-width="2"/>
+              <line x1="0" y1="50" x2="300" y2="50" stroke="#999" stroke-dasharray="3 2"/>
+              <text x="285" y="28" font-size="10" fill="#52c41a">62.5</text>
+            </svg>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#999; margin-top:4px;">
+            <span>悲观 0</span><span>中性 50</span><span>乐观 100</span>
+          </div>
+
+          <!-- 词云 -->
+          <div style="font-size:14px; font-weight:500; margin:20px 0 12px;">📌 关联词云</div>
+          <div class="word-cloud" style="background:#fafafa; border-radius:4px; min-height:80px;">
+            <span class="wc-tag" style="font-size:20px; color:#f5222d; font-weight:600;">美联储</span>
+            <span class="wc-tag" style="font-size:18px; color:#1890ff;">宁德时代</span>
+            <span class="wc-tag" style="font-size:16px; color:#52c41a;">AI 算力</span>
+            <span class="wc-tag" style="font-size:14px; color:#722ed1;">半导体</span>
+            <span class="wc-tag" style="font-size:13px;">服务消费</span>
+            <span class="wc-tag" style="font-size:14px; color:#fa8c16;">寒武纪</span>
+            <span class="wc-tag" style="font-size:13px;">新能源车</span>
+            <span class="wc-tag" style="font-size:12px;">白酒</span>
+            <span class="wc-tag" style="font-size:14px; color:#52c41a;">国产替代</span>
+            <span class="wc-tag" style="font-size:12px;">美联储</span>
+            <span class="wc-tag" style="font-size:11px;">光伏</span>
+            <span class="wc-tag" style="font-size:11px;">机器人</span>
+            <span class="wc-tag" style="font-size:13px; color:#f5222d;">创新药</span>
+            <span class="wc-tag" style="font-size:12px;">家电</span>
+            <span class="wc-tag" style="font-size:12px;">银行</span>
+            <span class="wc-tag" style="font-size:11px;">地产链</span>
+          </div>
+
+          <!-- 社媒监控 -->
+          <div style="font-size:14px; font-weight:500; margin:20px 0 12px;">📱 社媒情绪 (雪球/股吧)</div>
+          <table>
+            <tr><th>标的</th><th>讨论量</th><th>情绪</th></tr>
+            <tr><td>寒武纪</td><td>12.5k</td><td><span class="sentiment sentiment-positive">82% 看多</span></td></tr>
+            <tr><td>宁德时代</td><td>8.6k</td><td><span class="sentiment sentiment-positive">76% 看多</span></td></tr>
+            <tr><td>贵州茅台</td><td>6.2k</td><td><span class="sentiment sentiment-neutral">52% 中性</span></td></tr>
+            <tr><td>中际旭创</td><td>5.8k</td><td><span class="sentiment sentiment-positive">68% 看多</span></td></tr>
+            <tr><td>招商银行</td><td>3.5k</td><td><span class="sentiment sentiment-neutral">48% 看空</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 时间线：今日事件流 -->
+    <div class="card">
+      <div class="card-title">
+        <span>⏰ 今日事件流（按时间倒序）</span>
+        <div class="flex gap-8">
+          <select class="text-sm" style="padding:3px 8px; border:1px solid #d9d9d9; border-radius:2px;"><option>仅显示影响持仓</option><option>全部事件</option></select>
+          <button class="btn btn-sm">🔄 刷新</button>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item critical">
+          <div class="dot"></div>
+          <div class="time">14:32</div>
+          <div class="title">美联储议息会议纪要释放鸽派信号</div>
+          <div class="body">
+            9 月降息概率升至 78%，美元指数短线下跌 0.8%，黄金上涨 0.6%。
+            影响：<b>全球配置 +0.65%、黄金 ETF +1.2%</b>，传导至 28 位持仓客户。
+          </div>
+        </div>
+
+        <div class="timeline-item positive">
+          <div class="dot"></div>
+          <div class="time">14:18</div>
+          <div class="title">宁德时代 Q2 业绩超预期</div>
+          <div class="body">
+            归母净利润 132.5 亿（+35.8%），毛利率回升至 28.5%，
+            早盘已带动新能源板块 <b style="color:#f5222d">+1.8%</b>。
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="dot"></div>
+          <div class="time">13:55</div>
+          <div class="title">6 月 CPI/PPI 数据公布</div>
+          <div class="body">CPI +0.5%（预期 +0.4%），PPI -1.8%（预期 -1.9%），均符合预期。</div>
+        </div>
+
+        <div class="timeline-item critical">
+          <div class="dot"></div>
+          <div class="time">13:18</div>
+          <div class="title">证监会严查投顾违规承诺</div>
+          <div class="body">
+            对 3 家券商出具警示函。<b style="color:#f5222d">建议立即检查所有客户话术模板</b>，避免「保本」「稳赚」等违规字眼。
+          </div>
+        </div>
+
+        <div class="timeline-item positive">
+          <div class="dot"></div>
+          <div class="time">10:15</div>
+          <div class="title">国常会：研究促进服务消费</div>
+          <div class="body">
+            国务院确定服务消费支持政策，预计带动文旅、餐饮、体育。
+            关联持仓影响估算 <b style="color:#52c41a">+1.85%</b>，影响 12 位配置「服务消费」的客户。
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="dot"></div>
+          <div class="time">9:45</div>
+          <div class="title">乘联会：6 月新能源车销量 +38.5%</div>
+          <div class="body">渗透率突破 56%，全年销量有望破 1300 万辆。</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="dot"></div>
+          <div class="time">9:30</div>
+          <div class="title">沪深 300 开盘</div>
+          <div class="body">开盘 +0.45%，科技、新能源领涨。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关联影响 -->
+    <div class="row">
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 我的持仓关联影响（今日）</span>
+            <span class="text-muted text-sm">自动匹配「稳健成长 2026Q3」持仓</span>
+          </div>
+          <table>
+            <tr><th>持仓标的</th><th>权重</th><th>关联事件</th><th>预估影响</th></tr>
+            <tr><td>宁德时代</td><td>4.85%</td><td>Q2 业绩超预期</td><td class="text-success">+0.18%</td></tr>
+            <tr><td>招商银行</td><td>6.85%</td><td>—</td><td>0</td></tr>
+            <tr><td>贵州茅台</td><td>8.62%</td><td>服务消费政策</td><td class="text-success">+0.12%</td></tr>
+            <tr><td>美的集团</td><td>3.85%</td><td>服务消费政策</td><td class="text-success">+0.08%</td></tr>
+            <tr><td>腾讯控股</td><td>4.55%</td><td>AI 应用催化</td><td class="text-success">+0.10%</td></tr>
+            <tr><td>合计</td><td colspan="2"></td><td class="text-success"><b>+0.48%</b></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">
+            <span>📋 推送规则设置</span>
+          </div>
+          <div class="kv"><span class="k">推送方式</span><span class="v">📨 App 站内信 + 邮件（PC端）+ 短信（紧急）</span></div>
+          <div class="kv"><span class="k">持仓关联</span><span class="v">✅ 仅推送影响持仓的事件</span></div>
+          <div class="kv"><span class="k">影响阈值</span><span class="v">预估影响 ≥ 0.30% / 单标的</span></div>
+          <div class="kv"><span class="k">重要事件</span><span class="v">✅ 高影响、监管类、突发新闻立即推送</span></div>
+          <div class="kv"><span class="k">静默时段</span><span class="v">22:00 ~ 7:00 非紧急不推送</span></div>
+          <div class="kv"><span class="k">接收对象</span><span class="v">张投顾、李投顾、陈研究员（合计 3 人）</span></div>
+          <div class="mt-12">
+            <button class="btn">⚙️ 修改规则</button>
+            <button class="btn btn-sm">🧪 测试推送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

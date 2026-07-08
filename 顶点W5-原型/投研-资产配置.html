@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 资产配置</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+/* 步骤条 */
+.stepper { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 4px; padding: 20px 32px; margin-bottom: 16px; position: relative; }
+.stepper::before { content: ''; position: absolute; top: 38px; left: 80px; right: 80px; height: 2px; background: #f0f0f0; z-index: 0; }
+.step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; z-index: 1; }
+.step .num { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid #d9d9d9; color: #999; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+.step.active .num { background: #1890ff; border-color: #1890ff; color: #fff; }
+.step.done .num { background: #52c41a; border-color: #52c41a; color: #fff; }
+.step .lbl { font-size: 13px; margin-top: 8px; color: #999; }
+.step.active .lbl, .step.done .lbl { color: #333; font-weight: 500; }
+
+/* 模板卡片 */
+.template-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.template-card { border: 2px solid #f0f0f0; border-radius: 4px; padding: 12px; cursor: pointer; position: relative; }
+.template-card:hover { border-color: #1890ff; }
+.template-card.selected { border-color: #1890ff; background: #e6f7ff; }
+.template-card.selected::after { content: '✓'; position: absolute; top: 6px; right: 8px; color: #1890ff; font-weight: bold; }
+.template-card .t-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.template-card .t-tag { display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 11px; margin-right: 4px; }
+.template-card .t-desc { font-size: 12px; color: #666; margin: 8px 0; }
+.template-card .t-meta { display: flex; justify-content: space-between; font-size: 11px; color: #999; }
+
+/* 配置条 */
+.alloc-bar { display: flex; height: 44px; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+.alloc-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; cursor: pointer; transition: flex .2s; }
+.alloc-seg:hover { opacity: .85; }
+.alloc-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px dashed #f0f0f0; }
+.alloc-row .color-dot { width: 12px; height: 12px; border-radius: 2px; margin-right: 8px; }
+.alloc-row .name { width: 100px; font-size: 13px; }
+.alloc-row .slider { flex: 1; margin: 0 12px; }
+.alloc-row .pct { width: 60px; text-align: right; font-weight: 500; }
+
+/* 滑块 */
+.slider { -webkit-appearance: none; width: 100%; height: 4px; background: #f0f0f0; border-radius: 2px; outline: none; }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: #1890ff; border-radius: 50%; cursor: pointer; }
+
+/* 风险表 */
+.risk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.risk-card { background: #fafafa; border-radius: 4px; padding: 12px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+.risk-card:hover { background: #f0f9ff; }
+.risk-card.selected { border-color: #1890ff; background: #e6f7ff; }
+.risk-card .lvl { font-size: 14px; font-weight: 500; }
+.risk-card .sub { font-size: 12px; color: #999; margin-top: 4px; }
+
+/* 客户筛选 */
+.client-card { border: 1px solid #f0f0f0; border-radius: 4px; padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.client-card:hover { border-color: #1890ff; background: #fafcff; }
+.client-card.selected { border-color: #1890ff; background: #e6f7ff; }
+.client-card input { width: 16px; height: 16px; }
+.client-card .avatar { width: 36px; height: 36px; border-radius: 50%; background: #1890ff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.client-card .info { flex: 1; }
+.client-card .info .name { font-weight: 500; }
+.client-card .info .meta { font-size: 12px; color: #999; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-12 { flex: 0 0 100%; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-lg { padding: 10px 28px; font-size: 14px; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.modal { background: #fff; border-radius: 4px; width: 640px; max-height: 80vh; overflow-y: auto; }
+.modal-head { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 500; }
+.modal-body { padding: 20px; }
+.modal-foot { padding: 12px 16px; border-top: 1px solid #f0f0f0; text-align: right; }
+.modal-foot .btn + .btn { margin-left: 8px; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.gap-16 { gap: 16px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-12 { margin-bottom: 12px; }
+
+.donut { width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(#1890ff 0% 35%, #52c41a 35% 60%, #fa8c16 60% 78%, #722ed1 78% 90%, #f5222d 90% 100%); position: relative; flex-shrink: 0; }
+.donut::after { content: ''; position: absolute; inset: 28px; background: #fff; border-radius: 50%; }
+.donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 1; }
+.donut-center .num { font-size: 18px; font-weight: 600; }
+.donut-center .lbl { font-size: 11px; color: #999; }
+.legend { flex: 1; padding-left: 16px; }
+.legend-item { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.legend-item .color { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+
+/* .content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+    <div class="breadcrumb">首页 / 投 / 资产配置</div>
+        <div class="desc">选择策略模板 → 智能调整权重 → 一键上架生效，模型已内置，不再让投顾从零建模</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">📋 配置方案库</button>
+        <button class="btn">📥 导出方案</button>
+      </div>
+    </div>
+
+    <!-- 步骤条 -->
+    <div class="stepper">
+      <div class="step done">
+        <div class="num">✓</div>
+        <div class="lbl">① 选模板</div>
+      </div>
+      <div class="step active">
+        <div class="num">2</div>
+        <div class="lbl">② 调权重</div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="lbl">③ 上架</div>
+      </div>
+    </div>
+
+    <!-- 步骤一：模板 (缩略展示选中状态) -->
+    <div class="card">
+      <div class="card-title">
+        <span>① 选择策略模板 <span class="text-muted text-sm">· 已选：稳健成长（保守型）</span></span>
+        <a class="text-sm">查看全部 24 个模板 ›</a>
+      </div>
+      <div class="template-grid">
+        <div class="template-card">
+          <div class="t-name">保守防御</div>
+          <span class="t-tag tag-blue">C1</span><span class="t-tag tag-green">低波</span>
+          <div class="t-desc">回撤 ≤2%，年化 3-5%，适合风险厌恶型</div>
+          <div class="t-meta"><span>近1年 +3.8%</span><span>最大回撤 -1.2%</span></div>
+        </div>
+        <div class="template-card selected">
+          <div class="t-name">稳健成长</div>
+          <span class="t-tag tag-blue">C2</span><span class="t-tag tag-orange">中波</span>
+          <div class="t-desc">回撤 ≤5%，年化 5-8%，适合稳健客户</div>
+          <div class="t-meta"><span>近1年 +6.2%</span><span>最大回撤 -3.5%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">均衡配置</div>
+          <span class="t-tag tag-blue">C3</span><span class="t-tag tag-purple">中波</span>
+          <div class="t-desc">股债 6:4，年化 6-9%，适合长期持有</div>
+          <div class="t-meta"><span>近1年 +7.5%</span><span>最大回撤 -4.8%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">积极进取</div>
+          <span class="t-tag tag-red">C4</span><span class="t-tag tag-orange">高波</span>
+          <div class="t-desc">权益 ≥70%，年化 10-15%，适合进取客户</div>
+          <div class="t-meta"><span>近1年 +12.5%</span><span>最大回撤 -12.8%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">全球配置</div>
+          <span class="t-tag tag-blue">QDII</span><span class="t-tag tag-purple">海外</span>
+          <div class="t-desc">A+H+美 股多元分散，适合高净值客户</div>
+          <div class="t-meta"><span>近1年 +8.6%</span><span>最大回撤 -6.5%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">养老稳健</div>
+          <span class="t-tag tag-blue">养老</span><span class="t-tag tag-green">长持</span>
+          <div class="t-desc">30 年长周期，权益 30%→债券 70% 滑行</div>
+          <div class="t-meta"><span>近1年 +5.2%</span><span>最大回撤 -2.8%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">教育金</div>
+          <span class="t-tag tag-blue">教育</span><span class="t-tag tag-orange">中波</span>
+          <div class="t-desc">10-18 年持有，偏股成长风格</div>
+          <div class="t-meta"><span>近1年 +6.8%</span><span>最大回撤 -4.2%</span></div>
+        </div>
+        <div class="template-card">
+          <div class="t-name">+ 自定义</div>
+          <span class="t-tag tag-gray">DIY</span>
+          <div class="t-desc" style="color:#1890ff">从空白开始，按需调整因子</div>
+          <div class="t-meta"><span>高级用户</span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步骤二：调权重 -->
+    <div class="card">
+      <div class="card-title">
+        <span>② 智能调整权重 <span class="text-muted text-sm">· 系统已根据「宏观环境 + 同类策略表现」推荐权重，拖动微调即可</span></span>
+        <div class="flex gap-8">
+          <button class="btn btn-sm">🤖 一键恢复推荐</button>
+          <button class="btn btn-sm">⚖️ 智能再平衡</button>
+        </div>
+      </div>
+
+      <!-- 大图 -->
+      <div class="row" style="margin-bottom:0; align-items:center;">
+        <div class="col-3" style="display:flex; justify-content:center;">
+          <div class="donut" style="width:160px; height:160px;">
+            <div class="donut-center">
+              <div class="num" style="font-size:20px">6.2%</div>
+              <div class="lbl">预测年化</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-9">
+          <!-- 配置条 -->
+          <div class="alloc-bar">
+            <div class="alloc-seg" style="background:#1890ff; flex:0 0 35%;">权益基金 35%</div>
+            <div class="alloc-seg" style="background:#52c41a; flex:0 0 25%;">债券 25%</div>
+            <div class="alloc-seg" style="background:#fa8c16; flex:0 0 18%;">货币 18%</div>
+            <div class="alloc-seg" style="background:#722ed1; flex:0 0 12%;">黄金 12%</div>
+            <div class="alloc-seg" style="background:#f5222d; flex:0 0 10%;">现金 10%</div>
+          </div>
+
+          <!-- 明细 -->
+          <div class="alloc-row"><span class="color-dot" style="background:#1890ff"></span><span class="name">权益基金</span><span class="slider"><input type="range" class="slider" min="0" max="100" value="35"></span><span class="pct">35%</span></div>
+          <div class="alloc-row"><span class="color-dot" style="background:#52c41a"></span><span class="name">债券基金</span><span class="slider"><input type="range" class="slider" min="0" max="100" value="25"></span><span class="pct">25%</span></div>
+          <div class="alloc-row"><span class="color-dot" style="background:#fa8c16"></span><span class="name">货币基金</span><span class="slider"><input type="range" class="slider" min="0" max="100" value="18"></span><span class="pct">18%</span></div>
+          <div class="alloc-row"><span class="color-dot" style="background:#722ed1"></span><span class="name">黄金 ETF</span><span class="slider"><input type="range" class="slider" min="0" max="100" value="12"></span><span class="pct">12%</span></div>
+          <div class="alloc-row" style="border:none"><span class="color-dot" style="background:#f5222d"></span><span class="name">现金</span><span class="slider"><input type="range" class="slider" min="0" max="100" value="10"></span><span class="pct">10%</span></div>
+          <div class="text-muted text-sm mt-12">合计：100% （系统已自动校验）</div>
+        </div>
+      </div>
+
+      <!-- AI 说明 -->
+      <div style="background:#f0f9ff; border-left:3px solid #1890ff; padding:10px 14px; border-radius: 2px; margin-top:12px; font-size:13px;">
+        🤖 <b>AI 推荐逻辑</b>：基于宏观「稳中求进」+ 同类策略近 6 月夏普 1.85，<b>下调货币基金 5%（→18%）</b>，<b>增持权益 5%（→35%）</b>，预期年化 5.8% → 6.2%，最大回撤 -3.5% 维持
+      </div>
+    </div>
+
+    <!-- 风险等级与客户匹配 -->
+    <div class="card">
+      <div class="card-title">
+        <span>③ 风险等级 & 适配客户 <span class="text-muted text-sm">· 系统已按模板自动匹配，可手动覆盖</span></span>
+      </div>
+
+      <div class="row">
+        <div class="col-6">
+          <div class="text-sm text-muted mb-12">方案风险等级</div>
+          <div class="risk-grid">
+            <div class="risk-card"><div class="lvl">C1 保守</div><div class="sub">R1 低风险</div></div>
+            <div class="risk-card selected"><div class="lvl">C2 稳健</div><div class="sub">R2 中低风险</div></div>
+            <div class="risk-card"><div class="lvl">C3 均衡</div><div class="sub">R3 中风险</div></div>
+            <div class="risk-card"><div class="lvl">C4 进取</div><div class="sub">R4 中高风险</div></div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="text-sm text-muted mb-12">适配客户筛选（已自动匹配 28 人）</div>
+          <div class="flex gap-8 mb-12">
+            <input type="text" placeholder="搜索客户姓名/编号" style="flex:1; padding:6px 10px; border:1px solid #d9d9d9; border-radius:2px;">
+            <select style="padding:6px 10px; border:1px solid #d9d9d9; border-radius:2px;"><option>全部 AUM</option><option>≥100万</option><option>≥500万</option></select>
+          </div>
+          <div style="max-height:140px; overflow-y:auto; padding-right:8px;">
+            <div class="client-card mb-12">
+              <input type="checkbox" checked>
+              <div class="avatar" style="background:#1890ff">王</div>
+              <div class="info"><div class="name">王先生</div><div class="meta">C2 稳健 · AUM 280 万 · 47岁</div></div>
+              <span class="tag tag-green">已适配</span>
+            </div>
+            <div class="client-card mb-12">
+              <input type="checkbox" checked>
+              <div class="avatar" style="background:#52c41a">李</div>
+              <div class="info"><div class="name">李女士</div><div class="meta">C2 稳健 · AUM 156 万 · 39岁</div></div>
+              <span class="tag tag-green">已适配</span>
+            </div>
+            <div class="client-card">
+              <input type="checkbox">
+              <div class="avatar" style="background:#fa8c16">陈</div>
+              <div class="info"><div class="name">陈总</div><div class="meta">C3 均衡 · AUM 580 万 · 52岁</div></div>
+              <span class="tag tag-orange">风险偏离</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部操作 -->
+    <div class="card">
+      <div class="flex" style="justify-content:space-between; align-items:center;">
+        <div class="text-sm text-muted">
+          ⏱ 平均完成时长 <b style="color:#52c41a">3 分钟</b> （恒生 We6 需 90 分钟 / 金证需 60 分钟）
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-lg">💾 保存为草稿</button>
+          <button class="btn btn-lg">📤 推荐给选中客户</button>
+          <button class="btn btn-primary btn-lg">⚡ 一键上架（自动合规审核）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗示意：一键上架 -->
+    <div class="modal-mask">
+      <div class="modal">
+        <div class="modal-head">
+          <span>⚡ 一键上架确认</span>
+          <a style="color:#999; cursor:pointer;">✕</a>
+        </div>
+        <div class="modal-body">
+          <div style="background:#f0f9ff; padding:12px; border-radius:4px; margin-bottom:16px;">
+            ✅ W5 智能合规预审：风险等级 C2 与适配客户匹配，符合监管要求，无需人工审核
+          </div>
+          <table>
+            <tr><td style="border-top:none">方案名称</td><td style="border-top:none">稳健成长 - 2026Q3 版</td></tr>
+            <tr><td>策略模板</td><td>稳健成长（C2）</td></tr>
+            <tr><td>配置比例</td><td>权益 35% / 债券 25% / 货币 18% / 黄金 12% / 现金 10%</td></tr>
+            <tr><td>推荐客户数</td><td>28 人</td></tr>
+            <tr><td>预测年化</td><td><b style="color:#f5222d">+6.2%</b></td></tr>
+            <tr><td>最大回撤</td><td>-3.5%</td></tr>
+          </table>
+          <div class="text-sm text-muted mt-16">
+            💡 上架后将自动：① 推送至 28 位客户 App · ② 同步至工作台待办 · ③ 投顾收到签约提醒
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn">取消</button>
+          <button class="btn">💾 保存草稿</button>
+          <button class="btn btn-primary">⚡ 确认上架</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

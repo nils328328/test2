@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>W5 侧栏改造方案对比</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #333; font-size: 13px; padding: 24px; }
+h1 { font-size: 22px; margin-bottom: 8px; color: #001529; }
+.sub { color: #666; margin-bottom: 32px; font-size: 14px; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; max-width: 1500px; }
+.col { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.col h2 { font-size: 15px; margin-bottom: 12px; color: #001529; padding-bottom: 8px; border-bottom: 2px solid #1890ff; display: flex; justify-content: space-between; align-items: center; }
+.col h2 .ver { background: #1890ff; color: #fff; padding: 1px 8px; border-radius: 10px; font-size: 11px; }
+.col h2 .ver.new { background: #52c41a; }
+.col h2 .ver.ref { background: #999; }
+
+/* ===== 版本 1：当前 ===== */
+.sb-current { width: 220px; background: #001529; color: rgba(255,255,255,.65); border-radius: 4px; overflow: hidden; }
+.sb-current .sb-group { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.sb-current .sb-title { padding: 8px 20px 4px; font-size: 11px; color: rgba(255,255,255,.4); }
+.sb-current .sb-item { display: flex; align-items: center; padding: 8px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-current .sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-current .sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+/* ===== 版本 2：参考图（终版原型图） ===== */
+.sb-ref { width: 64px; background: #f0f2f5; border-radius: 12px; padding: 16px 0; border: 1px solid #e0e3e8; box-shadow: 0 2px 12px rgba(0,0,0,.04); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sb-ref-logo { width: 32px; height: 32px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1890ff; margin-bottom: 12px; }
+.sb-ref-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; cursor: pointer; border-radius: 8px; width: 48px; position: relative; }
+.sb-ref-item:hover { background: #fff; }
+.sb-ref-item.active { background: #e6f7ff; }
+.sb-ref-item.active::before { content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 2px; }
+.sb-ref-item .icon { font-size: 20px; }
+.sb-ref-item .lbl { font-size: 9px; color: #666; }
+.sb-ref-item.active .lbl { color: #1890ff; font-weight: 500; }
+.sb-ref-item .dot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; background: #52c41a; border-radius: 50%; border: 1px solid #fff; }
+
+/* ===== 版本 3：我的建议（融合两者） ===== */
+.sb-new { width: 220px; background: #fff; border-radius: 4px; border: 1px solid #f0f0f0; overflow: hidden; }
+.sb-new-head { padding: 16px; background: linear-gradient(135deg, #001529, #003a8c); color: #fff; display: flex; align-items: center; gap: 8px; }
+.sb-new-head .logo { width: 32px; height: 32px; background: #1890ff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+.sb-new-head .name { font-size: 13px; font-weight: 500; }
+.sb-new-head .sub { font-size: 10px; color: rgba(255,255,255,.6); }
+.sb-new-search { padding: 10px; }
+.sb-new-search input { width: 100%; padding: 6px 10px 6px 28px; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 12px; background: #fafafa url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2212%22>🔍</text></svg>') no-repeat 8px 4px; outline: none; }
+.sb-new-menu { padding: 4px 8px; }
+.sb-new-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; gap: 10px; position: relative; color: #333; }
+.sb-new-item:hover { background: #f0f9ff; color: #1890ff; }
+.sb-new-item.active { background: #e6f7ff; color: #1890ff; font-weight: 500; }
+.sb-new-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #1890ff; border-radius: 0 2px 2px 0; }
+.sb-new-item .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 14px; }
+.sb-new-item .ico.blue { background: #e6f7ff; color: #1890ff; }
+.sb-new-item .ico.orange { background: #fff7e6; color: #fa8c16; }
+.sb-new-item .ico.purple { background: #f9f0ff; color: #722ed1; }
+.sb-new-item .ico.green { background: #f6ffed; color: #52c41a; }
+.sb-new-item .ico.red { background: #fff1f0; color: #f5222d; }
+.sb-new-item .ico.gray { background: #fafafa; color: #666; }
+.sb-new-item .badge { margin-left: auto; background: #f5222d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 500; }
+.sb-new-section { padding: 12px 14px 4px; font-size: 11px; color: #999; }
+
+.sb-new-foot { border-top: 1px solid #f0f0f0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; }
+.sb-new-foot .avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #1890ff, #722ed1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+.sb-new-foot .info { flex: 1; min-width: 0; }
+.sb-new-foot .info .name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-new-foot .info .role { font-size: 10px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-new-foot .icon { color: #999; cursor: pointer; font-size: 14px; }
+
+.pros { background: #f0f9ff; padding: 12px; border-radius: 4px; margin-top: 12px; font-size: 12px; color: #001529; }
+.pros b { color: #1890ff; }
+.pros ul { padding-left: 18px; margin-top: 6px; color: #555; }
+.pros li { margin-bottom: 4px; line-height: 1.5; }
+
+.note { max-width: 1500px; margin-top: 32px; padding: 20px; background: #fff; border-radius: 8px; border-left: 4px solid #1890ff; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.note h3 { color: #001529; margin-bottom: 12px; }
+.note table { width: 100%; font-size: 13px; border-collapse: collapse; }
+.note th { background: #fafafa; padding: 8px 12px; text-align: left; border: 1px solid #f0f0f0; }
+.note td { padding: 8px 12px; border: 1px solid #f0f0f0; }
+.note code { background: #f0f0f0; padding: 1px 6px; border-radius: 2px; font-family: 'Consolas', monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>W5 原型侧栏改造对比</h1>
+<div class="sub">从右到左：从「老版」→「参考图」→「我的融合建议版」</div>
+
+<div class="compare">
+  <!-- 当前 -->
+  <div class="col">
+    <h2>当前 W5 原型侧栏 <span class="ver">老版</span></h2>
+    <div class="sb-current">
+      <div class="sb-group">
+        <div class="sb-title">端</div>
+        <div class="sb-item active">📊 投顾工作台</div>
+        <div class="sb-item">📱 客户App预览</div>
+        <div class="sb-item">🏢 机构理财端</div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-title">投 - 投研资配</div>
+        <div class="sb-item">🔬 投研数据</div>
+        <div class="sb-item">📈 资产配置</div>
+        <div class="sb-item">🎯 策略管理</div>
+        <div class="sb-item">💼 产品研究</div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-title">顾 - 顾客服务</div>
+        <div class="sb-item">👥 客户画像</div>
+        <div class="sb-item">🗺️ 全旅程陪伴</div>
+        <div class="sb-item">🤖 智能投顾</div>
+        <div class="sb-item">📋 适当性管理</div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-title">销 - 销售与交易</div>
+        <div class="sb-item">💰 产品销售</div>
+        <div class="sb-item">🏛️ 机构理财</div>
+        <div class="sb-item">⚡ 交易运营</div>
+        <div class="sb-item">🏆 销售考核</div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-title">管 - 运营管理</div>
+        <div class="sb-item">🛡️ 风险合规</div>
+        <div class="sb-item">🏪 统一柜面</div>
+        <div class="sb-item">📊 运营看板</div>
+      </div>
+    </div>
+    <div class="pros">
+      <b>问题</b>
+      <ul>
+        <li><b>深度太深</b>：4-5 层（端→投→顾→销→管），投顾每天点 5-6 次才能到工作台</li>
+        <li><b>黑色底压抑</b>：财富销售行业更适合明亮、活力的色调</li>
+        <li><b>视觉平</b>：所有项样式相同，缺乏层次与重点</li>
+        <li><b>无入口品牌</b>：没看到 W5 logo 和"投顾爱用"的差异化</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 参考图 -->
+  <div class="col">
+    <h2>你给的「投顾视角终版」参考 <span class="ver ref">参考图</span></h2>
+    <div class="sb-ref" style="margin: 0 auto;">
+      <div class="sb-ref-logo">W</div>
+      <div class="sb-ref-item active"><span class="icon">🏠</span><span class="lbl">首页</span></div>
+      <div class="sb-ref-item"><span class="icon">👥</span><span class="lbl">客户</span></div>
+      <div class="sb-ref-item"><span class="icon">📦</span><span class="lbl">产品</span></div>
+      <div class="sb-ref-item"><span class="icon">💼</span><span class="lbl">服务</span></div>
+      <div class="sb-ref-item"><span class="icon">🛡️</span><span class="lbl">运营</span></div>
+      <div class="sb-ref-item"><span class="icon">📊</span><span class="lbl">绩效</span></div>
+      <div class="sb-ref-item"><span class="icon">🔬</span><span class="lbl">研究</span><span class="dot"></span></div>
+      <div class="sb-ref-item"><span class="icon">⚙️</span><span class="lbl">设置</span></div>
+    </div>
+    <div class="pros" style="margin-top:24px;">
+      <b>优点借鉴</b>
+      <ul>
+        <li><b>单层结构</b>：8 个一级入口，深度仅 1 层，点 1 次就能到目标</li>
+        <li><b>图标-文字组合</b>：彩色图标 + 极简文字，一眼识别</li>
+        <li><b>状态圆点</b>：有新消息/待办时有绿点提示，"主动推送"</li>
+        <li><b>选中态</b>：浅蓝底 + 左侧蓝色实条，明显但不抢占</li>
+        <li><b>浅灰背景</b>：轻盈、不压抑，更适合天天看的工具</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 我的建议版 -->
+  <div class="col">
+    <h2>我的建议版（融合 + 增强） <span class="ver new">推荐</span></h2>
+    <div class="sb-new">
+      <div class="sb-new-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb-new-search">
+        <input type="text" placeholder="搜功能、客户、产品...">
+      </div>
+      <div class="sb-new-section">主导航 · 投顾视角</div>
+      <div class="sb-new-menu">
+        <div class="sb-new-item active">
+          <div class="ico blue">🏠</div>
+          <span>首页工作台</span>
+          <span class="badge">8</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico orange">👥</div>
+          <span>客户服务</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico purple">🔬</div>
+          <span>投研资配</span>
+          <span class="badge" style="background:#1890ff">NEW</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico red">📦</div>
+          <span>产品中心</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico green">💼</div>
+          <span>销售交易</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico gray">📊</div>
+          <span>业绩绩效</span>
+        </div>
+      </div>
+      <div class="sb-new-section">运营管理</div>
+      <div class="sb-new-menu">
+        <div class="sb-new-item">
+          <div class="ico gray">🛡️</div>
+          <span>风险合规</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="sb-new-item">
+          <div class="ico gray">⚙️</div>
+          <span>系统设置</span>
+        </div>
+      </div>
+      <div class="sb-new-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰 · 财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙️</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+    <div class="pros" style="background:#f6ffed; border-left: 3px solid #52c41a;">
+      <b style="color:#52c41a;">我加了什么</b>
+      <ul>
+        <li><b>顶栏品牌区</b>：W5 logo + 名号，强化品牌识别</li>
+        <li><b>搜索框</b>：按 W5 调性「AI 主动找」，不是"搜菜单"</li>
+        <li><b>分组但平铺</b>：「主导航 / 运营管理」两个小节，比参考图多一层管理维度，又比老版少三层</li>
+        <li><b>彩色图标底</b>：蓝橙紫红绿灰——5 大业务色彩记忆，2 秒定位</li>
+        <li><b>底部账号卡</b>：头像+工号+设置/退出（参考图没有，我加）</li>
+        <li><b>两类 Badge</b>：红色=待办（最紧急），蓝色=新功能（推广）</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 改造前后对比说明 -->
+<div class="note">
+  <h3>📊 改造前后关键指标对比</h3>
+  <table>
+    <tr><th>指标</th><th>当前老版</th><th>参考图</th><th>推荐融合版</th></tr>
+    <tr><td>导航深度</td><td>3 层（分组 → 标题 → 4-5 项）</td><td>1 层</td><td>1 层（仅「主导航 / 运营」2 个分组）</td></tr>
+    <tr><td>点击次数（到工作台）</td><td>1 次</td><td>1 次</td><td>1 次（默认首页）</td></tr>
+    <tr><td>主色调</td><td>深黑 #001529（沉闷）</td><td>浅灰 #f0f2f5（轻）</td><td>白底 + 蓝色品牌（最专业）</td></tr>
+    <tr><td>选中态视觉强度</td><td>整条蓝色背景（抢）</td><td>浅蓝底 + 3px 实条</td><td>浅蓝底 + 3px 实条（继承参考图）</td></tr>
+    <tr><td>图标辨识度</td><td>emoji + 小文字（弱）</td><td>大 emoji + 极简文字</td><td>彩色图标底 + 文字（最强记忆）</td></tr>
+    <tr><td>底部账号区</td><td>无（顶栏放）</td><td>无</td><td>有（头像 + 工号 + 设置/退出）</td></tr>
+    <tr><td>搜索入口</td><td>无</td><td>无</td><td>有（AI 主动找）</td></tr>
+    <tr><td>待办提示</td><td>无</td><td>绿点</td><td>红色 Badge + 数字</td></tr>
+    <tr><td>顶栏联动菜单</td><td>7 个（工作台/客户/产品/交易/投研/绩效/运营）</td><td>无（顶栏就是 logo）</td><td>6 个（精简，与侧栏呼应）</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px;">🎯 改造方案</h3>
+  <p style="line-height:1.8; color:#555; margin-top:8px;">
+    1) <b>侧栏菜单合并</b>：原 5 个分组 17 个项目 → <code>7+2</code>个一级入口（深度从 3 层压到 1 层）<br>
+    2) <b>视觉换肤</b>：黑底换成白底，灰色文字升级为彩色图标+文字<br>
+    3) <b>顶栏同步精简</b>：7 个一级 tab → 6 个（与侧栏主导航一致）<br>
+    4) <b>底部账号卡</b>：参考图没做，我在新版加上（投顾专属）<br>
+    5) <b>待办 + 新功能 Badge</b>：用红色数字 Badge 替代绿点，凸显紧急度
+  </p>
+  <p style="margin-top:12px; color:#999;">📝 此为单文件方案预览，<b>确认后</b>我会把这套样式同步到所有 13 张 W5 原型 HTML。</p>
+</div>
+
+</body>
+</html>

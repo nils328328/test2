@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 策略回测</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+.page-title { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+.page-title h1 { font-size: 18px; font-weight: 500; }
+.page-title .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+.card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.col-3 { flex: 0 0 calc(25% - 12px); }
+.col-4 { flex: 0 0 calc(33.33% - 11px); }
+.col-6 { flex: 0 0 calc(50% - 8px); }
+.col-12 { flex: 0 0 100%; }
+
+.stat-card { background: #fff; border-radius: 4px; padding: 16px; }
+.stat-card .label { font-size: 12px; color: #999; }
+.stat-card .value { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+.stat-card .sub { font-size: 12px; color: #999; }
+.stat-card .delta-up { color: #f5222d; font-size: 12px; }
+.stat-card .delta-down { color: #52c41a; font-size: 12px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: #fafafa; color: #666; font-weight: 500; }
+td { padding: 10px 12px; border-top: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+.tag-gray { background: #fafafa; color: #666; }
+.tag-purple { background: #f9f0ff; color: #722ed1; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-success { color: #52c41a; }
+.text-danger { color: #f5222d; }
+.mt-12 { margin-top: 12px; }
+
+/* 图表容器 */
+.chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 4px; padding: 16px; }
+.chart-box svg { width: 100%; height: 100%; }
+.chart-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.legend-inline { display: flex; gap: 16px; font-size: 12px; align-items: center; }
+.legend-inline .dot { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 4px; }
+
+/* 回测参数区 */
+.param-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.param-item { background: #fafafa; padding: 10px; border-radius: 4px; }
+.param-item .l { font-size: 11px; color: #999; }
+.param-item .v { font-size: 14px; font-weight: 500; margin-top: 2px; }
+
+/* 月度收益表 */
+.month-table th, .month-table td { padding: 6px 4px; text-align: center; font-size: 12px; }
+.heat-up { background: #fff1f0; color: #f5222d; }
+.heat-down { background: #f6ffed; color: #52c41a; }
+
+/* 持仓分布 */
+.holding-bar { display: flex; height: 28px; border-radius: 4px; overflow: hidden; }
+.holding-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; }
+
+/* .content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+
+
+    <div class="page-title">
+      <div>
+        <h1>📊 策略回测详情 <span class="text-sm text-muted">· 稳健成长 2026Q3</span></h1>
+        <div class="desc">基于历史数据回测验证策略表现，含业绩归因、情景分析、最大回撤分析</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">📥 导出回测报告</button>
+        <button class="btn">📧 发送给客户</button>
+        <button class="btn btn-primary">⚡ 投产运行</button>
+      </div>
+    </div>
+
+    <!-- 回测参数 -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ 回测参数</span>
+        <a class="text-sm">修改参数重新回测 ›</a>
+      </div>
+      <div class="param-grid">
+        <div class="param-item"><div class="l">回测区间</div><div class="v">2020-01-01 ~ 2026-06-30</div></div>
+        <div class="param-item"><div class="l">初始资金</div><div class="v">¥ 1000 万</div></div>
+        <div class="param-item"><div class="l">基准指数</div><div class="v">沪深 300 (000300)</div></div>
+        <div class="param-item"><div class="l">调仓频率</div><div class="v">月度 / 阈值触发</div></div>
+        <div class="param-item"><div class="l">手续费</div><div class="v">买入 0.15% / 卖出 0.25%</div></div>
+        <div class="param-item"><div class="l">数据频率</div><div class="v">日频</div></div>
+        <div class="param-item"><div class="l">运行时间</div><div class="v">2026-07-08 09:23</div></div>
+        <div class="param-item"><div class="l">计算耗时</div><div class="v text-success">3.2 秒</div></div>
+      </div>
+    </div>
+
+    <!-- 核心业绩指标 -->
+    <div class="row">
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">累计收益</div>
+          <div class="value text-danger">+42.8%</div>
+          <div class="sub">基准 +15.6% / 超额 +27.2pct</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">年化收益</div>
+          <div class="value text-danger">+7.65%</div>
+          <div class="sub">夏普 1.85 / 卡玛 2.18</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">最大回撤</div>
+          <div class="value text-danger">-5.82%</div>
+          <div class="sub">回撤期 22 天 / 已恢复</div>
+        </div>
+      </div>
+      <div class="col-3">
+        <div class="stat-card">
+          <div class="label">胜率</div>
+          <div class="value">68.5%</div>
+          <div class="sub">月胜率 / 平均盈亏比 1.85</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 净值曲线 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📈 净值曲线</span>
+        <div class="flex gap-8">
+          <select class="text-sm" style="padding:3px 6px; border:1px solid #d9d9d9; border-radius:2px;"><option>近 3 年</option><option>近 5 年</option><option>近 1 年</option></select>
+          <div class="legend-inline text-sm">
+            <span><span class="dot" style="background:#1890ff"></span>稳健成长</span>
+            <span><span class="dot" style="background:#f5222d"></span>沪深 300</span>
+            <span><span class="dot" style="background:#52c41a"></span>偏股混合指数</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:300px; padding:16px;">
+        <svg viewBox="0 0 800 270" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="grad-main" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#1890ff" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#1890ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 网格 + Y 轴标签 -->
+          <line x1="40" y1="20" x2="800" y2="20" stroke="#f0f0f0"/>
+          <text x="35" y="24" font-size="10" fill="#999" text-anchor="end">+50%</text>
+          <line x1="40" y1="80" x2="800" y2="80" stroke="#f0f0f0"/>
+          <text x="35" y="84" font-size="10" fill="#999" text-anchor="end">+25%</text>
+          <line x1="40" y1="140" x2="800" y2="140" stroke="#f0f0f0"/>
+          <text x="35" y="144" font-size="10" fill="#999" text-anchor="end">0</text>
+          <line x1="40" y1="200" x2="800" y2="200" stroke="#f0f0f0"/>
+          <text x="35" y="204" font-size="10" fill="#999" text-anchor="end">-25%</text>
+          <line x1="40" y1="260" x2="800" y2="260" stroke="#f0f0f0"/>
+
+          <!-- X 轴 -->
+          <text x="80" y="268" font-size="10" fill="#999" text-anchor="middle">2020</text>
+          <text x="220" y="268" font-size="10" fill="#999" text-anchor="middle">2021</text>
+          <text x="360" y="268" font-size="10" fill="#999" text-anchor="middle">2022</text>
+          <text x="500" y="268" font-size="10" fill="#999" text-anchor="middle">2023</text>
+          <text x="640" y="268" font-size="10" fill="#999" text-anchor="middle">2024</text>
+          <text x="780" y="268" font-size="10" fill="#999" text-anchor="middle">2025</text>
+
+          <!-- 偏股混合 -->
+          <polyline points="40,140 100,135 160,128 220,118 280,125 340,108 400,98 460,90 520,82 580,72 640,68 700,58 780,48" stroke="#52c41a" stroke-dasharray="2 2" fill="none" stroke-width="1.5"/>
+
+          <!-- 沪深 300 -->
+          <polyline points="40,140 100,148 160,155 220,158 280,162 340,148 400,135 460,128 520,118 580,122 640,116 700,112 780,106" stroke="#f5222d" stroke-dasharray="4 2" fill="none" stroke-width="1.5"/>
+
+          <!-- 主策略 -->
+          <polyline points="40,140 100,128 160,118 220,108 280,112 340,95 400,82 460,75 520,68 580,58 640,52 700,42 780,32" stroke="#1890ff" fill="none" stroke-width="2.5"/>
+          <polygon points="40,140 100,128 160,118 220,108 280,112 340,95 400,82 460,75 520,68 580,58 640,52 700,42 780,32 780,260 40,260" fill="url(#grad-main)"/>
+
+          <!-- 标注最大回撤 -->
+          <circle cx="340" cy="148" r="4" fill="#f5222d"/>
+          <line x1="340" y1="148" x2="340" y2="260" stroke="#f5222d" stroke-dasharray="2 2"/>
+          <text x="345" y="145" font-size="10" fill="#f5222d">最大回撤 -8.5%（2022-Q2）</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 月度收益热力图 + 业绩归因 -->
+    <div class="row">
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">📅 月度收益热力图</div>
+          <table class="month-table">
+            <tr>
+              <th>年</th><th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th><th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th><th>全年</th>
+            </tr>
+            <tr>
+              <td><b>2020</b></td>
+              <td class="heat-up">+1.2</td><td class="heat-down">+0.8</td><td class="heat-down">-2.5</td><td class="heat-up">+2.8</td><td class="heat-up">+1.5</td><td class="heat-up">+2.2</td><td class="heat-up">+3.5</td><td class="heat-up">+2.6</td><td class="heat-down">-0.8</td><td class="heat-up">+1.8</td><td class="heat-up">+2.5</td><td class="heat-up">+3.2</td><td><b class="text-danger">+19.8</b></td>
+            </tr>
+            <tr>
+              <td><b>2021</b></td>
+              <td class="heat-up">+1.5</td><td class="heat-up">+2.2</td><td class="heat-down">-1.2</td><td class="heat-up">+1.8</td><td class="heat-up">+2.5</td><td class="heat-up">+1.6</td><td class="heat-down">-0.5</td><td class="heat-up">+2.8</td><td class="heat-up">+1.2</td><td class="heat-up">+2.6</td><td class="heat-down">-0.8</td><td class="heat-up">+2.8</td><td><b class="text-danger">+16.5</b></td>
+            </tr>
+            <tr>
+              <td><b>2022</b></td>
+              <td class="heat-down">-3.5</td><td class="heat-down">-1.8</td><td class="heat-down">-2.2</td><td class="heat-down">-1.5</td><td class="heat-up">+2.2</td><td class="heat-up">+3.5</td><td class="heat-up">+1.8</td><td class="heat-down">-0.5</td><td class="heat-down">-2.2</td><td class="heat-down">-1.8</td><td class="heat-up">+2.6</td><td class="heat-up">+1.5</td><td><b class="text-success">-1.9</b></td>
+            </tr>
+            <tr>
+              <td><b>2023</b></td>
+              <td class="heat-up">+2.5</td><td class="heat-down">-1.2</td><td class="heat-down">-0.8</td><td class="heat-up">+1.5</td><td class="heat-down">-1.8</td><td class="heat-up">+1.8</td><td class="heat-up">+2.6</td><td class="heat-down">-2.2</td><td class="heat-down">-1.5</td><td class="heat-down">-2.5</td><td class="heat-up">+1.8</td><td class="heat-up">+2.2</td><td><b class="text-danger">+2.4</b></td>
+            </tr>
+            <tr>
+              <td><b>2024</b></td>
+              <td class="heat-down">-2.2</td><td class="heat-up">+2.5</td><td class="heat-up">+1.8</td><td class="heat-up">+2.2</td><td class="heat-up">+1.5</td><td class="heat-down">-1.2</td><td class="heat-down">-0.5</td><td class="heat-up">+1.8</td><td class="heat-up">+3.5</td><td class="heat-up">+2.8</td><td class="heat-up">+1.5</td><td class="heat-up">+2.2</td><td><b class="text-danger">+15.9</b></td>
+            </tr>
+            <tr>
+              <td><b>2025</b></td>
+              <td class="heat-up">+2.8</td><td class="heat-up">+1.6</td><td class="heat-up">+2.2</td><td class="heat-down">-1.5</td><td class="heat-up">+2.5</td><td class="heat-up">+3.5</td><td class="heat-up">+2.8</td><td class="heat-up">+1.8</td><td class="heat-up">+2.2</td><td class="heat-down">-0.8</td><td class="heat-up">+1.5</td><td class="heat-up">+2.6</td><td><b class="text-danger">+21.2</b></td>
+            </tr>
+            <tr>
+              <td><b>2026</b></td>
+              <td class="heat-up">+1.8</td><td class="heat-down">-1.2</td><td class="heat-up">+2.5</td><td class="heat-up">+1.8</td><td class="heat-up">+2.2</td><td class="heat-up">+1.6</td><td class="text-muted">-</td><td class="text-muted">-</td><td class="text-muted">-</td><td class="text-muted">-</td><td class="text-muted">-</td><td class="text-muted">-</td><td><b class="text-danger">+8.7</b></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">🎯 业绩归因 Brinson</div>
+          <table>
+            <tr><th>归因项</th><th>贡献收益</th><th>占比</th><th>评估</th></tr>
+            <tr><td>股票选择 alpha</td><td class="text-danger">+3.85%</td><td>52%</td><td><span class="tag tag-green">优秀</span></td></tr>
+            <tr><td>行业配置 alpha</td><td class="text-danger">+1.92%</td><td>26%</td><td><span class="tag tag-green">优秀</span></td></tr>
+            <tr><td>择时贡献</td><td class="text-danger">+0.85%</td><td>11%</td><td><span class="tag tag-blue">合格</span></td></tr>
+            <tr><td>债券配置</td><td class="text-danger">+0.65%</td><td>9%</td><td><span class="tag tag-blue">合格</span></td></tr>
+            <tr><td>现金管理</td><td class="text-danger">+0.18%</td><td>2%</td><td><span class="tag tag-gray">中性</span></td></tr>
+            <tr style="background:#fafcff;"><td><b>合计超额</b></td><td class="text-danger"><b>+7.45%</b></td><td><b>100%</b></td><td><span class="tag tag-green">超基准</span></td></tr>
+          </table>
+
+          <div style="background:#f0f9ff; border-left:3px solid #1890ff; padding:10px 14px; border-radius:2px; margin-top:12px; font-size:12px;">
+            💡 <b>AI 解读</b>：超额收益主要来自股票选择（52%）和行业轮动（26%），择时贡献偏低（11%），建议降低调仓频率以减少交易成本
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 情景分析与持仓分布 -->
+    <div class="row">
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">⚡ 情景分析 - 最大回撤拆解</div>
+          <table>
+            <tr><th>回撤事件</th><th>时间</th><th>幅度</th><th>恢复</th><th>触发因素</th></tr>
+            <tr><td>2022-Q2 股灾</td><td>2022-04 ~ 2022-05</td><td class="text-danger">-8.5%</td><td>52 天</td><td>俄乌冲突 / 美联储加息</td></tr>
+            <tr><td>2024-Q1 流动性危机</td><td>2024-01 ~ 2024-02</td><td class="text-danger">-5.2%</td><td>38 天</td><td>雪球敲入 / 流动性收缩</td></tr>
+            <tr><td>2025-Q3 科技回调</td><td>2025-09 ~ 2025-10</td><td class="text-danger">-3.8%</td><td>22 天</td><td>AI 泡沫论 / 利率上行</td></tr>
+            <tr><td>2026-Q2 风格切换</td><td>2026-04 ~ 2026-05</td><td class="text-danger">-2.5%</td><td>15 天</td><td>小盘股杀跌</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="card">
+          <div class="card-title">📦 当前穿透持仓（按行业分布）</div>
+          <div class="row" style="margin-bottom:0; align-items:center;">
+            <div class="col-6">
+              <div class="holding-bar">
+                <div class="holding-seg" style="background:#1890ff; flex:0 0 28%">科技 28%</div>
+                <div class="holding-seg" style="background:#52c41a; flex:0 0 18%">金融 18%</div>
+                <div class="holding-seg" style="background:#fa8c16; flex:0 0 15%">消费 15%</div>
+                <div class="holding-seg" style="background:#722ed1; flex:0 0 12%">医药 12%</div>
+                <div class="holding-seg" style="background:#f5222d; flex:0 0 10%">制造 10%</div>
+                <div class="holding-seg" style="background:#13c2c2; flex:0 0 17%">其他 17%</div>
+              </div>
+              <div class="text-sm text-muted mt-12">前十大重仓股</div>
+              <table style="font-size:12px;">
+                <tr><td>1. 贵州茅台</td><td class="text-danger">5.2%</td></tr>
+                <tr><td>2. 宁德时代</td><td class="text-danger">4.8%</td></tr>
+                <tr><td>3. 腾讯控股</td><td class="text-danger">4.5%</td></tr>
+                <tr><td>4. 招商银行</td><td class="text-danger">3.8%</td></tr>
+                <tr><td>5. 美的集团</td><td class="text-danger">3.2%</td></tr>
+              </table>
+            </div>
+            <div class="col-6">
+              <div class="chart-title">
+                <span>持仓风格分布</span>
+              </div>
+              <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#1890ff" stroke-width="20" stroke-dasharray="151 377" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#52c41a" stroke-width="20" stroke-dasharray="113 377" stroke-dashoffset="-151" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#fa8c16" stroke-width="20" stroke-dasharray="75 377" stroke-dashoffset="-264" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#722ed1" stroke-width="20" stroke-dasharray="38 377" stroke-dashoffset="-339" transform="rotate(-90 100 100)"/>
+                <text x="100" y="96" font-size="14" fill="#333" text-anchor="middle">风格占比</text>
+                <text x="100" y="112" font-size="10" fill="#999" text-anchor="middle">大盘 40%</text>
+              </svg>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; font-size:12px;">
+                <div><span style="display:inline-block;width:10px;height:10px;background:#1890ff;margin-right:4px;"></span>大盘 40%</div>
+                <div><span style="display:inline-block;width:10px;height:10px;background:#52c41a;margin-right:4px;"></span>中盘 30%</div>
+                <div><span style="display:inline-block;width:10px;height:10px;background:#fa8c16;margin-right:4px;"></span>小盘 20%</div>
+                <div><span style="display:inline-block;width:10px;height:10px;background:#722ed1;margin-right:4px;"></span>港股 10%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 风险指标汇总 -->
+    <div class="card">
+      <div class="card-title">🛡️ 风险指标详表</div>
+      <table>
+        <tr><th>指标</th><th>策略</th><th>基准</th><th>同类平均</th><th>评估</th></tr>
+        <tr><td>年化波动率</td><td>4.85%</td><td>18.6%</td><td>9.2%</td><td><span class="tag tag-green">远低于基准</span></td></tr>
+        <tr><td>下行波动率</td><td>3.65%</td><td>15.2%</td><td>7.8%</td><td><span class="tag tag-green">低</span></td></tr>
+        <tr><td>VaR (95%)</td><td>-1.25%</td><td>-3.85%</td><td>-2.15%</td><td><span class="tag tag-green">低</span></td></tr>
+        <tr><td>CVaR (95%)</td><td>-2.18%</td><td>-5.62%</td><td>-3.45%</td><td><span class="tag tag-blue">中低</span></td></tr>
+        <tr><td>Beta</td><td>0.32</td><td>1.00</td><td>0.58</td><td><span class="tag tag-green">低 beta</span></td></tr>
+        <tr><td>Alpha</td><td>+5.85%</td><td>-</td><td>+2.15%</td><td><span class="tag tag-green">显著为正</span></td></tr>
+        <tr><td>信息比率</td><td>1.85</td><td>-</td><td>0.85</td><td><span class="tag tag-green">优秀</span></td></tr>
+        <tr><td>Calmar 比率</td><td>2.18</td><td>0.32</td><td>0.95</td><td><span class="tag tag-green">优秀</span></td></tr>
+        <tr><td>最大连续上涨</td><td>8 周</td><td>-</td><td>-</td><td><span class="text-muted">-</span></td></tr>
+        <tr><td>最大连续下跌</td><td>3 周</td><td>-</td><td>-</td><td><span class="text-muted">-</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

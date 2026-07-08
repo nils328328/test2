@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<title>顶点W5 - 投研 / 研报详情</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; font-size: 13px; }
+a { color: #1890ff; text-decoration: none; }
+.topbar { height: 48px; background: #001529; color: #fff; display: flex; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.logo { font-size: 16px; font-weight: bold; color: #1890ff; margin-right: 32px; }
+.logo .sub { color: #8c8c8c; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.top-nav { display: flex; gap: 24px; flex: 1; }
+.top-nav a { color: rgba(255,255,255,.65); font-size: 13px; }
+.top-nav a:hover, .top-nav a.active { color: #1890ff; }
+.top-actions { display: flex; align-items: center; gap: 16px; color: #fff; }
+.top-actions .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1890ff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+.layout { display: flex; padding-top: 48px; min-height: 100vh; }
+.sidebar { width: 220px; background: #001529; color: rgba(255,255,255,.65); position: fixed; top: 48px; bottom: 0; left: 0; overflow-y: auto; }
+.sb-group { margin-bottom: 8px; }
+.sb-title { padding: 12px 20px 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+.sb-item { display: flex; align-items: center; padding: 10px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+.sb-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+.sb-item.active { color: #fff; background: #1890ff; border-left-color: #1890ff; }
+
+.content { flex: 1; margin-left: 220px; padding: 16px; }
+.breadcrumb { background: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: #666; border-radius: 4px; }
+
+/* 报告阅读布局 */
+.report-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+
+.report-body { background: #fff; border-radius: 4px; padding: 32px 48px; }
+.report-header { text-align: center; padding-bottom: 24px; border-bottom: 2px solid #1890ff; margin-bottom: 24px; }
+.report-header h1 { font-size: 24px; color: #001529; margin-bottom: 12px; font-weight: 600; }
+.report-header .meta { color: #666; font-size: 13px; }
+.report-header .meta span { margin: 0 12px; }
+.report-header .tags { margin-top: 12px; }
+.report-header .tag { margin: 0 4px; }
+
+.toc { background: #fafcff; padding: 16px; border-radius: 4px; margin-bottom: 16px; }
+.toc h3 { font-size: 14px; margin-bottom: 8px; }
+.toc-item { padding: 4px 0; }
+.toc-item .num { color: #1890ff; margin-right: 8px; font-weight: 500; }
+.toc-item.active { font-weight: 500; color: #1890ff; }
+
+.report-content { font-size: 14px; line-height: 1.8; color: #333; }
+.report-content h2 { font-size: 18px; color: #001529; margin: 24px 0 12px; padding-left: 12px; border-left: 4px solid #1890ff; }
+.report-content h3 { font-size: 16px; color: #001529; margin: 16px 0 8px; }
+.report-content p { margin-bottom: 12px; text-indent: 2em; }
+
+.callout { padding: 12px 16px; border-radius: 4px; margin: 16px 0; }
+.callout-key { background: #f0f9ff; border-left: 4px solid #1890ff; }
+.callout-risk { background: #fff1f0; border-left: 4px solid #f5222d; }
+.callout-info { background: #fafafa; border-left: 4px solid #999; }
+.callout h4 { font-size: 14px; margin-bottom: 6px; }
+.callout ul { margin-left: 20px; }
+.callout li { margin-bottom: 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+th { text-align: left; padding: 8px 12px; background: #fafafa; border: 1px solid #f0f0f0; font-weight: 500; }
+td { padding: 8px 12px; border: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+.data-table caption { text-align: left; font-size: 12px; color: #666; margin-bottom: 6px; }
+
+/* 侧边栏 */
+.report-side .card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.report-side .card-title { font-size: 13px; font-weight: 500; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #f0f0f0; }
+
+.btn { display: inline-block; padding: 5px 14px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; cursor: pointer; font-size: 13px; color: #333; }
+.btn:hover { border-color: #1890ff; color: #1890ff; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; color: #fff; }
+
+.tag { display: inline-block; padding: 1px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; }
+.tag-green { background: #f6ffed; color: #52c41a; }
+.tag-red { background: #fff1f0; color: #f5222d; }
+.tag-orange { background: #fff7e6; color: #fa8c16; }
+
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.text-muted { color: #999; }
+.text-sm { font-size: 12px; }
+.text-danger { color: #f5222d; }
+.mb-12 { margin-bottom: 12px; }
+.mt-12 { margin-top: 12px; }
+
+.kv { display: flex; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 12px; }
+.kv .k { width: 80px; color: #999; }
+.kv .v { flex: 1; color: #333; }
+
+/* 图表容器 */
+.chart-box { border: 1px solid #f0f0f0; border-radius: 4px; padding: 16px; margin: 12px 0; text-align: center; }
+
+.recommend-card { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px dashed #f0f0f0; cursor: pointer; }
+.recommend-card:hover { color: #1890ff; }
+.recommend-card .thumb { width: 48px; height: 36px; background: #fafafa; border-radius: 2px; margin-right: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.recommend-card .info { flex: 1; }
+.recommend-card .title { font-size: 12px; font-weight: 500; }
+.recommend-card .meta { font-size: 11px; color: #999; }
+
+.action-bar { position: sticky; top: 64px; background: #fff; padding: 12px 16px; border-radius: 4px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: flex; justify-content: space-between; align-items: center; z-index: 99; }
+
+/* .content-v2 { flex: 1; margin-left: 220px; padding: 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">顶点 W5<span class="sub">数智财富管理平台</span></div>
+  <div class="top-nav">
+    <a href="01-投顾工作台.html" data-nav="work">工作台</a>
+    <a data-nav="customer">客户</a>
+    <a class="active">投研</a>
+    <a data-nav="product">产品</a>
+    <a data-nav="trade">交易</a>
+    <a data-nav="perf">绩效</a>
+  </div>
+  <div class="top-actions">
+    <span>🔔</span>
+    <span>华泰证券 · 财富管理部</span>
+    <span class="avatar">张</span>
+  </div>
+</div>
+
+<!-- sidebar v2 build 2026-07-08 11:30 -->
+<div class="layout-v2">
+  <div class="sidebar-v2">
+      <div class="sb2-head">
+        <div class="logo">W</div>
+        <div>
+          <div class="name">顶点 W5</div>
+          <div class="sub">数智财富管理</div>
+        </div>
+      </div>
+      <div class="sb2-search">
+        <input type="text" placeholder="搜功能 / 客户 / 产品...">
+      </div>
+<div class="sb2-section">主导航 · 投顾视角</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="01-投顾工作台.html"><span class="ico blue">🏠</span><span class="lbl">首页工作台</span><span class="badge">8</span></a>
+<a class="sb2-item" href="03-顾客服务.html"><span class="ico orange">👥</span><span class="lbl">客户服务</span></a>
+<a class="sb2-item active" href="02-投研资配.html"><span class="ico purple">🔬</span><span class="lbl">投研资配</span><span class="badge-new">NEW</span></a>
+<a class="sb2-item" href="#"><span class="ico red">📦</span><span class="lbl">产品中心</span></a>
+<a class="sb2-item" href="04-销售与交易.html"><span class="ico green">💼</span><span class="lbl">销售交易</span></a>
+<a class="sb2-item" href="#"><span class="ico gray">📊</span><span class="lbl">业绩绩效</span></a>
+<a class="sb2-item" href="05-运营管理.html"><span class="ico red">🛡️</span><span class="lbl">风险合规</span><span class="badge">3</span></a>
+</div>
+<div class="sb2-section">运营管理</div>
+<div class="sb2-menu">
+<a class="sb2-item" href="#"><span class="ico gray">⚙️</span><span class="lbl">系统设置</span></a>
+</div>
+
+      <div class="sb2-foot">
+        <div class="avatar">张</div>
+        <div class="info">
+          <div class="name">张投顾</div>
+          <div class="role">华泰·财富管理部</div>
+        </div>
+        <span class="icon" title="设置">⚙</span>
+        <span class="icon" title="退出">⎋</span>
+      </div>
+    </div>
+  <div class="content-v2">
+
+
+    <!-- 顶部操作条 -->
+    <div class="action-bar">
+      <div class="text-sm text-muted">
+        📊 已阅读 1,256 人 · ⭐ 评分 4.8 · 💬 评论 32 条
+      </div>
+      <div class="flex gap-8">
+        <button class="btn">⭐ 收藏</button>
+        <button class="btn">👍 点赞</button>
+        <button class="btn">📤 分享给客户</button>
+        <button class="btn">📥 下载 PDF</button>
+        <button class="btn">🔗 复制链接</button>
+        <button class="btn btn-primary">🤖 让 AI 给我解读</button>
+      </div>
+    </div>
+
+    <div class="report-layout">
+      <!-- 主体报告 -->
+      <div class="report-body">
+        <div class="report-header">
+          <h1>2026 下半年 A 股策略：科技 + 消费双轮驱动</h1>
+          <div class="meta">
+            <span>顶点研究院 · 策略组</span>
+            <span>2026-07-05 发布</span>
+            <span>v2.1</span>
+            <span>作者：陈研究员 / 王研究员</span>
+          </div>
+          <div class="tags">
+            <span class="tag tag-blue">策略报告</span>
+            <span class="tag tag-orange">宏观研究</span>
+            <span class="tag tag-purple">权益配置</span>
+            <span class="tag tag-green">⭐ 4.8 顶点评分</span>
+          </div>
+        </div>
+
+        <!-- TOC -->
+        <div class="toc">
+          <h3>📑 目录</h3>
+          <div class="toc-item"><span class="num">一</span>核心观点</div>
+          <div class="toc-item"><span class="num">二</span>宏观环境：稳中求进</div>
+          <div class="toc-item"><span class="num">三</span>科技主线：AI+ 半导体突围</div>
+          <div class="toc-item"><span class="num">四</span>消费主线：估值修复 + 政策催化</div>
+          <div class="toc-item"><span class="num">五</span>配置建议</div>
+          <div class="toc-item"><span class="num">六</span>风险提示</div>
+          <div class="toc-item"><span class="num">附录</span>重点关注标的</div>
+        </div>
+
+        <div class="report-content">
+          <h2>一、核心观点</h2>
+          <p>展望 2026 年下半年，我们认为 A 股将延续「震荡向上」格局，<b>沪深 300 全年涨幅有望达 8-12%</b>。宏观温和复苏 + 流动性合理宽松 + 盈利触底回升的三重驱动下，市场结构性机会大于系统性风险。</p>
+
+          <div class="callout callout-key">
+            <h4>🎯 三大主线</h4>
+            <ul>
+              <li><b>主线一：科技成长</b> — AI 算力、半导体设备、智能驾驶、创新药械（建议超配 +15%）</li>
+              <li><b>主线二：消费复苏</b> — 估值修复 + 政策催化，白酒/家电/社服（建议标配 +10%）</li>
+              <li><b>主线三：高股息防御</b> — 公用事业、银行、煤炭（建议低配 5%）</li>
+            </ul>
+          </div>
+
+          <h2>二、宏观环境：稳中求进</h2>
+          <p>2026 上半年 GDP 同比 +5.2%，CPI 同比 +0.5%，PPI 同比 -1.8%。下半年预计：</p>
+
+          <table class="data-table">
+            <caption>📊 主要宏观指标预测</caption>
+            <tr><th>指标</th><th>2025A</th><th>2026H1</th><th>2026H2E</th><th>2027E</th></tr>
+            <tr><td>GDP 同比</td><td>5.0%</td><td>5.2%</td><td>5.0%</td><td>4.8%</td></tr>
+            <tr><td>CPI 同比</td><td>0.3%</td><td>0.5%</td><td>1.2%</td><td>1.8%</td></tr>
+            <tr><td>PPI 同比</td><td>-2.5%</td><td>-1.8%</td><td>-0.5%</td><td>0.5%</td></tr>
+            <tr><td>社零同比</td><td>4.5%</td><td>5.0%</td><td>5.5%</td><td>5.8%</td></tr>
+            <tr><td>10Y 国债</td><td>2.65%</td><td>2.45%</td><td>2.35%</td><td>2.30%</td></tr>
+          </table>
+
+          <p>财政发力 + 货币宽松 + 地产企稳，三股力量共振，<b>「估值修复」行情确定性较高</b>。</p>
+
+          <div class="chart-box">
+            <div class="text-muted text-sm mb-12">图 1：沪深 300 PE-Band（近 10 年）</div>
+            <svg viewBox="0 0 600 150" preserveAspectRatio="xMidYMid meet">
+              <line x1="50" y1="30" x2="580" y2="30" stroke="#f0f0f0"/>
+              <line x1="50" y1="70" x2="580" y2="70" stroke="#f0f0f0"/>
+              <line x1="50" y1="110" x2="580" y2="110" stroke="#f0f0f0"/>
+              <line x1="50" y1="20" x2="50" y2="130" stroke="#333"/>
+              <line x1="50" y1="130" x2="580" y2="130" stroke="#333"/>
+              <text x="30" y="34" font-size="10" fill="#999" text-anchor="end">15x</text>
+              <text x="30" y="74" font-size="10" fill="#999" text-anchor="end">12x</text>
+              <text x="30" y="114" font-size="10" fill="#999" text-anchor="end">9x</text>
+              <polyline points="50,90 130,95 210,85 290,80 370,75 450,65 530,60" stroke="#1890ff" fill="none" stroke-width="2"/>
+              <circle cx="530" cy="60" r="5" fill="#1890ff"/>
+              <text x="510" y="50" font-size="11" fill="#f5222d">当前 11.2x</text>
+              <text x="490" y="42" font-size="11" fill="#52c41a">公允价值 13.5x</text>
+              <line x1="50" y1="80" x2="580" y2="80" stroke="#52c41a" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+
+          <h2>三、科技主线：AI + 半导体突围</h2>
+          <p>AI 产业链从「算力」向「应用」切换，半导体进入国产替代深水区：</p>
+
+          <h3>3.1 AI 算力：国产 GPU 放量</h3>
+          <p>2026H1 国产 GPU 出货量同比 <b>+185%</b>，预计全年国产化率从 25% 提升至 40%。重点关注：</p>
+          <table class="data-table">
+            <tr><th>标的</th><th>代码</th><th>板块</th><th>推荐理由</th></tr>
+            <tr><td>寒武纪</td><td>688256</td><td>AI 芯片</td><td>思元 590 量产，业绩拐点已现</td></tr>
+            <tr><td>海光信息</td><td>688041</td><td>CPU/服务器</td><td>DCU 受益于国产算力需求</td></tr>
+            <tr><td>工业富联</td><td>601138</td><td>AI 服务器</td><td>英伟达 GB200 核心代工</td></tr>
+            <tr><td>中际旭创</td><td>300308</td><td>光模块</td><td>800G/1.6T 光模块龙头</td></tr>
+          </table>
+
+          <h3>3.2 半导体：设备 + 材料 + HBM</h3>
+          <p>美国出口管制升级倒逼国产替代加速，重点关注<b>设备</b>（北方华创/中微公司）、<b>HBM</b>（香农芯创）、<b>材料</b>（沪硅产业/雅克科技）。</p>
+
+          <h3>3.3 智能驾驶：Robotaxi 商业化</h3>
+          <p>2026 年是 Robotaxi 商业化元年，特斯拉、百度、小马智行纷纷加速试点。建议关注整车（比亚迪/小鹏）、智驾芯片（地平线/黑芝麻）、激光雷达（禾赛）。</p>
+
+          <div class="callout callout-info">
+            <h4>📌 投顾关注要点</h4>
+            <ul>
+              <li>科技板块波动较大，<b>建议分批建仓</b>，不建议一次性满仓</li>
+              <li>关注 Q3 业绩窗口期，<b>7-8 月为关键检验窗口</b></li>
+              <li>科技成长 + 消费复苏两条主线建议<b>股债 6:4 配置</b></li>
+            </ul>
+          </div>
+
+          <h2>四、消费主线：估值修复 + 政策催化</h2>
+          <p>消费板块 PE 处于近 5 年 <b>20% 分位</b>，叠加「以旧换新」「服务消费」等政策催化，估值修复行情可期。</p>
+
+          <table class="data-table">
+            <tr><th>子板块</th><th>代表标的</th><th>PE（TTM）</th><th>配置建议</th></tr>
+            <tr><td>白酒</td><td>贵州茅台/五粮液</td><td>22.5x</td><td>超配</td></tr>
+            <tr><td>家电</td><td>美的集团/海尔智家</td><td>14.8x</td><td>超配</td></tr>
+            <tr><td>社服</td><td>中国中免/宋城演艺</td><td>28.5x</td><td>标配</td></tr>
+            <tr><td>化妆品</td><td>珀莱雅/贝泰妮</td><td>32.5x</td><td>低配</td></tr>
+          </table>
+
+          <h2>五、配置建议</h2>
+
+          <div class="chart-box">
+            <div class="text-muted text-sm mb-12">图 2：建议资产配置方案（按风险偏好）</div>
+            <table class="data-table" style="margin:0 auto; max-width:500px;">
+              <tr><th>资产类别</th><th>进取型</th><th>稳健型</th><th>保守型</th></tr>
+              <tr><td>权益（科技+消费）</td><td>70%</td><td>40%</td><td>15%</td></tr>
+              <tr><td>债券</td><td>15%</td><td>40%</td><td>55%</td></tr>
+              <tr><td>商品/黄金</td><td>10%</td><td>10%</td><td>15%</td></tr>
+              <tr><td>现金</td><td>5%</td><td>10%</td><td>15%</td></tr>
+            </table>
+          </div>
+
+          <h2>六、风险提示</h2>
+
+          <div class="callout callout-risk">
+            <h4>⚠️ 重点风险</h4>
+            <ul>
+              <li><b>海外经济衰退风险</b>：美联储若 2026H2 加息超预期，可能引发新兴市场资金外流</li>
+              <li><b>地缘政治风险</b>：台海、中东局势可能对全球供应链造成冲击</li>
+              <li><b>国内政策不及预期</b>：消费刺激政策力度若低于预期，可能拖累复苏节奏</li>
+              <li><b>板块估值回调风险</b>：AI、半导体板块交易拥挤，存在阶段性回调风险</li>
+            </ul>
+          </div>
+
+          <h2>附录：重点关注标的</h2>
+          <table class="data-table">
+            <tr><th>类型</th><th>标的</th><th>代码</th><th>当前价</th><th>目标价</th><th>评级</th></tr>
+            <tr><td>AI 算力</td><td>寒武纪</td><td>688256</td><td>¥ 485.20</td><td>¥ 580</td><td><span class="tag tag-green">买入</span></td></tr>
+            <tr><td>半导体设备</td><td>北方华创</td><td>002371</td><td>¥ 365.80</td><td>¥ 420</td><td><span class="tag tag-green">买入</span></td></tr>
+            <tr><td>白酒</td><td>贵州茅台</td><td>600519</td><td>¥ 1,685.50</td><td>¥ 1,950</td><td><span class="tag tag-green">买入</span></td></tr>
+            <tr><td>家电</td><td>美的集团</td><td>000333</td><td>¥ 78.50</td><td>¥ 92</td><td><span class="tag tag-green">买入</span></td></tr>
+            <tr><td>金融</td><td>招商银行</td><td>600036</td><td>¥ 38.50</td><td>¥ 45</td><td><span class="tag tag-blue">增持</span></td></tr>
+            <tr><td>光模块</td><td>中际旭创</td><td>300308</td><td>¥ 158.20</td><td>¥ 195</td><td><span class="tag tag-green">买入</span></td></tr>
+          </table>
+
+          <p class="text-muted text-sm" style="text-align:right; margin-top:24px;">
+            本报告由 顶点研究院 制作 · 版权属于顶点软件股份有限公司<br>
+            本文仅供内部参考，不构成投资建议
+          </p>
+        </div>
+      </div>
+
+      <!-- 侧边栏 -->
+      <div class="report-side">
+        <div class="card">
+          <div class="card-title">ℹ️ 报告信息</div>
+          <div class="kv"><span class="k">报告编号</span><span class="v">TR-2026-0705-A01</span></div>
+          <div class="kv"><span class="k">总阅读</span><span class="v">1,256 次</span></div>
+          <div class="kv"><span class="k">评分</span><span class="v text-danger">⭐ 4.8 / 5.0</span></div>
+          <div class="kv"><span class="k">字数</span><span class="v">8,562 字</span></div>
+          <div class="kv"><span class="k">图表</span><span class="v">12 张</span></div>
+          <div class="kv"><span class="k">作者</span><span class="v">陈研究员 / 王研究员</span></div>
+          <div class="kv"><span class="k">审核</span><span class="v">张首席（已通过）</span></div>
+          <div class="kv"><span class="k">保密级别</span><span class="v"><span class="tag tag-orange">内部</span></span></div>
+          <div class="kv"><span class="k">版权</span><span class="v">© 顶点软件</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🤖 AI 智能解读</div>
+          <button class="btn btn-primary" style="width:100%; margin-bottom:8px;">📝 1 分钟速览</button>
+          <button class="btn" style="width:100%; margin-bottom:8px;">📊 关键数据提取</button>
+          <button class="btn" style="width:100%; margin-bottom:8px;">🎯 生成客户解读话术</button>
+          <button class="btn" style="width:100%; margin-bottom:8px;">⚖️ 与同业研报对比</button>
+          <button class="btn" style="width:100%;">📋 提取投资标的清单</button>
+          <div style="background:#f0f9ff; padding:8px; border-radius:4px; margin-top:8px; font-size:11px;">
+            💡 AI 已读懂全文，可回答任意问题
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📚 相关研报</div>
+          <div class="recommend-card">
+            <div class="thumb">📄</div>
+            <div class="info">
+              <div class="title">2026Q3 调仓策略</div>
+              <div class="meta">顶点 · 7-02 · 阅读 632</div>
+            </div>
+          </div>
+          <div class="recommend-card">
+            <div class="thumb">📄</div>
+            <div class="info">
+              <div class="title">半导体行业深度研究</div>
+              <div class="meta">中信证券 · 6-28 · 阅读 1.5k</div>
+            </div>
+          </div>
+          <div class="recommend-card">
+            <div class="thumb">📄</div>
+            <div class="info">
+              <div class="title">白酒板块估值修复机会</div>
+              <div class="meta">华泰证券 · 6-25 · 阅读 985</div>
+            </div>
+          </div>
+          <div class="recommend-card">
+            <div class="thumb">📄</div>
+            <div class="info">
+              <div class="title">AI 投资标的 TOP30</div>
+              <div class="meta">顶点产品组 · 6-20 · 阅读 2.1k</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💬 评论区（32）</div>
+          <div style="font-size:12px; padding:8px 0; border-bottom:1px dashed #f0f0f0;">
+            <b>李研究员</b> <span class="text-muted text-sm">2 小时前</span>
+            <div>科技板块 Q3 业绩窗口期，建议关注半导体设备订单情况</div>
+            <div class="text-sm text-muted">👍 8 · 💬 2 回复</div>
+          </div>
+          <div style="font-size:12px; padding:8px 0; border-bottom:1px dashed #f0f0f0;">
+            <b>张投顾</b> <span class="text-muted text-sm">5 小时前</span>
+            <div>已根据本报告给 28 位稳健型客户推荐了部分科技基金</div>
+            <div class="text-sm text-muted">👍 12 · 💬 4 回复</div>
+          </div>
+          <a class="text-sm" style="margin-top:8px; display:inline-block;">查看全部 32 条评论 ›</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
